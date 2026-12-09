@@ -21,6 +21,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <title>Мистическая Академия — практики и И Цзин</title>
 <style>
 :root{
@@ -1113,8 +1114,10 @@ function bindMWidget(scope){
       measDraft[which][idx]=v;
       b.parentElement.querySelectorAll('button').forEach(x=>{x.classList.toggle('on',+x.dataset.v===v);x.setAttribute('aria-pressed',+x.dataset.v===v);});
       sfx('tap');
-      const btn=$('#mwStart');
-      if(btn)btn.disabled=!(measDraft.before&&measDraft.before.every(x=>x!=null));
+      const bStart=$('#mwStart');
+      if(bStart)bStart.disabled=!(measDraft.before&&measDraft.before.every(x=>x!=null));
+      const bSave=$('#mwSave');
+      if(bSave)bSave.disabled=!(measDraft.after&&measDraft.after.every(x=>x!=null));
     });
   });
 }
@@ -1863,8 +1866,11 @@ VIEWS['games:flash']={html(){
   const rate=f.flip?'<div class="rate" id="flRate"><button class="rbtn again" data-q="0">Снова <kbd>1</kbd><span>'+previewIv(t.id,0)+'</span></button><button class="rbtn hard" data-q="1">Трудно <kbd>2</kbd><span>'+previewIv(t.id,1)+'</span></button><button class="rbtn good" data-q="2">Хорошо <kbd>3</kbd><span>'+previewIv(t.id,2)+'</span></button><button class="rbtn easy" data-q="3">Легко <kbd>4</kbd><span>'+previewIv(t.id,3)+'</span></button></div>':'<div class="small dim" style="text-align:center">Свайп: влево — «снова», вправо — «хорошо»</div>';
   return head+'<div class="fcard" id="flCard" tabindex="0" role="button" aria-label="Перевернуть карточку (пробел)">'+front+'</div>'+rate+'</div>';
 },bind(param,scope){
-  const f=ui.fl;
-  if(f.done)return;
+  const f=ui.fl;if(!f)return;
+  if(f.done){
+    if(!f.awarded){f.awarded=true;awardXP(f.xp,'Сессия: '+Math.round(f.corr/Math.max(1,f.ans)*100)+'% точности');if((f.streak||0)>=5)awardXP(5,'Серия 5+ верных подряд');ensureDay();S.days[ds()].g=(S.days[ds()].g||0)+1;checkGoals();}
+    return;
+  }
   const card=scope.querySelector('#flCard');
   function flip(){f.flip=true;sfx('flip');render();}
   if(card)card.addEventListener('click',flip);
@@ -1914,10 +1920,6 @@ VIEWS['games:flash']={html(){
     save();
     render();
   }
-    if(f.done){
-    if(!f.awarded){f.awarded=true;awardXP(f.xp,'Сессия: '+Math.round(f.corr/Math.max(1,f.ans)*100)+'% точности');if((f.streak||0)>=5)awardXP(5,'Серия 5+ верных подряд');ensureDay();S.days[ds()].g=(S.days[ds()].g||0)+1;checkGoals();}
-    return;
-  }
   /* keyboard + swipe */
   const key=e=>{
     if(ui.sub!=='flash')return;
@@ -1951,8 +1953,9 @@ VIEWS['games:test']={html(){
   '<div class="opts" id="tOpts">'+shuffle([t.id].concat(shuffle(TERMS.filter(x=>x.id!==t.id)).slice(0,3).map(x=>x.id))).map(id=>'<button class="opt" data-id="'+esc(id)+'">'+esc(TERMS.find(x=>x.id===id).term)+'</button>').join('')+'</div>'+
   '<div id="tFb" class="small" style="margin-top:10px"></div></div></div>';
 },bind(param,scope){
-  const t2=ui.tst;
-  scope.querySelector('#tOpts').addEventListener('click',e=>{
+  const t2=ui.tst;if(!t2)return;
+  const topts=scope.querySelector('#tOpts');if(!topts)return;
+  topts.addEventListener('click',e=>{
     const b=e.target.closest('.opt');if(!b||t2.locked)return;
     const t=TERMS.find(x=>x.id===t2.qs[t2.i]);
     const ok=b.dataset.id===t.id;
@@ -2510,6 +2513,38 @@ $('#installBtn').addEventListener('click',doInstall);
 $('#installBtn2')&&$('#installBtn2').addEventListener('click',doInstall);
 /* ============ logo ============ */
 $('#logoSig').innerHTML=ic('yin',20);
+/* ============ telegram mini app ============ */
+let TG=null;
+try{
+  if(window.Telegram&&window.Telegram.WebApp&&window.Telegram.WebApp.version){
+    TG=window.Telegram.WebApp;
+    try{TG.ready();TG.expand();TG.setHeaderColor&&TG.setHeaderColor('#0b0a1a');TG.setBackgroundColor&&TG.setBackgroundColor('#0b0a1a');if(TG.disableVerticalSwipes)TG.disableVerticalSwipes();}catch(e){}
+    const applySa=i=>{const s=i||TG.safeAreaInset||TG.contentSafeAreaInset||{top:0,bottom:0};
+      document.documentElement.style.setProperty('--top',(66+(s.top||0))+'px');
+      document.documentElement.style.setProperty('--tab',(70+(s.bottom||0))+'px');};
+    applySa();
+    try{TG.onEvent&&TG.onEvent('safeAreaChanged',e=>applySa(e));TG.onEvent&&TG.onEvent('contentSafeAreaChanged',e=>applySa(e));}catch(e){}
+  }
+}catch(e){}
+function tgHaptic(kind){
+  try{if(TG&&TG.HapticFeedback){
+    if(kind==='err')TG.HapticFeedback.notificationOccurred('error');
+    else if(kind==='ok')TG.HapticFeedback.notificationOccurred('success');
+    else TG.HapticFeedback.impactOccurred('light');
+  }}catch(e){}
+}
+/* ============ видимые ошибки (диагностика в Telegram) ============ */
+let fatalShown=false;
+function showFatal(msg){
+  let box=document.querySelector('#fatalBox');
+  if(!box){box=document.createElement('div');box.id='fatalBox';
+    box.style.cssText='position:fixed;left:12px;right:12px;bottom:14px;z-index:300;background:#2a1230;border:1px solid #ff5da2;border-radius:14px;padding:12px 14px;font-size:12.5px;color:#ffd7e8;box-shadow:0 10px 30px rgba(0,0,0,.55);font-family:inherit;line-height:1.45';
+    document.body.appendChild(box);}
+  box.innerHTML='<b style="color:#ff9dc4">⚠ Ошибка в Академии</b><div style="margin-top:4px;word-break:break-word">'+String(msg||'неизвестная').slice(0,300)+'</div><div style="margin-top:6px;opacity:.65">Сфотографируй это сообщение и пришли — починю.</div>';
+  clearTimeout(box._t);box._t=setTimeout(()=>box.remove(),25000);
+}
+window.addEventListener('error',ev=>{try{showFatal(ev.message);}catch(e){}});
+window.addEventListener('unhandledrejection',ev=>{try{showFatal((ev.reason&&ev.reason.message)||ev.reason||'promise');}catch(e){}});
 /* ============ boot ============ */
 (function boot(){
   loadState();
