@@ -21,7 +21,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script id="tgSdk" src="https://telegram.org/js/telegram-web-app.js" defer onerror="window.__tgSdkFail=1"></script>
 <title>Мистическая Академия — практики и И Цзин</title>
 <style>
 :root{
@@ -2515,7 +2515,9 @@ $('#installBtn2')&&$('#installBtn2').addEventListener('click',doInstall);
 $('#logoSig').innerHTML=ic('yin',20);
 /* ============ telegram mini app ============ */
 let TG=null;
-try{
+function initTelegram(){
+ try{
+  if(TG)return;
   if(window.Telegram&&window.Telegram.WebApp&&window.Telegram.WebApp.version){
     TG=window.Telegram.WebApp;
     try{TG.ready();TG.expand();TG.setHeaderColor&&TG.setHeaderColor('#0b0a1a');TG.setBackgroundColor&&TG.setBackgroundColor('#0b0a1a');if(TG.disableVerticalSwipes)TG.disableVerticalSwipes();}catch(e){}
@@ -2525,7 +2527,12 @@ try{
     applySa();
     try{TG.onEvent&&TG.onEvent('safeAreaChanged',e=>applySa(e));TG.onEvent&&TG.onEvent('contentSafeAreaChanged',e=>applySa(e));}catch(e){}
   }
-}catch(e){}
+ }catch(e){}
+}
+initTelegram();
+/* SDK грузится defer'ом — если он ещё не выполнился, доинициализируемся по событию load.
+   Так медленный/недоступный telegram.org больше не блокирует отрисовку страницы. */
+(function(){const el=document.getElementById('tgSdk');if(el&&!TG&&window.__tgSdkFail!==1)el.addEventListener('load',initTelegram);})();
 function tgHaptic(kind){
   try{if(TG&&TG.HapticFeedback){
     if(kind==='err')TG.HapticFeedback.notificationOccurred('error');
@@ -2543,7 +2550,7 @@ function showFatal(msg){
   box.innerHTML='<b style="color:#ff9dc4">⚠ Ошибка в Академии</b><div style="margin-top:4px;word-break:break-word">'+String(msg||'неизвестная').slice(0,300)+'</div><div style="margin-top:6px;opacity:.65">Сфотографируй это сообщение и пришли — починю.</div>';
   clearTimeout(box._t);box._t=setTimeout(()=>box.remove(),25000);
 }
-window.addEventListener('error',ev=>{try{showFatal(ev.message);}catch(e){}});
+window.addEventListener('error',ev=>{try{if(!ev.message&&ev.target&&ev.target.src)return;showFatal(ev.message);}catch(e){}});
 window.addEventListener('unhandledrejection',ev=>{try{showFatal((ev.reason&&ev.reason.message)||ev.reason||'promise');}catch(e){}});
 /* ============ boot ============ */
 (function boot(){
