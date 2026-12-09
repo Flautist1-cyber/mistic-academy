@@ -4,6 +4,21 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0a1a">
+<meta name="description" content="Мистическая Академия — практики внимания и И Цзин: 64 гексаграммы, ритуалы и игры разума. Твои вопросы не покидают устройство.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Мистическая Академия">
+<meta property="og:title" content="Мистическая Академия — практики и И Цзин">
+<meta property="og:description" content="64 гексаграммы, ритуалы внимания и игры разума. Приватно: всё живёт на твоём устройстве.">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:image" content="og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Мистическая Академия — практики и И Цзин">
+<meta name="twitter:description" content="64 гексаграммы, ритуалы внимания и игры разума. Приватно: всё живёт на твоём устройстве.">
+<meta name="twitter:image" content="og.png">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230b0a1a'/><g stroke='%23ffc857' stroke-width='5' stroke-linecap='round'><path d='M14 20h36'/><path d='M14 32h14m8 0h14'/><path d='M14 44h36'/></g></svg>">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Мистическая Академия — практики и И Цзин</title>
@@ -1437,6 +1452,73 @@ VIEWS['practice:iching']={html(param){
   const jq=scope.querySelector('#jq');
   jq.addEventListener('input',()=>renderJournal(scope,jq.value));
 }};
+function drawHexagramCard(h,q){
+  const W=1080,H=1920;
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;
+  const c=cv.getContext('2d');
+  const g=c.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,'#0b0a1a');g.addColorStop(.55,'#171335');g.addColorStop(1,'#0b0a1a');
+  c.fillStyle=g;c.fillRect(0,0,W,H);
+  const r=mulberry(h.n*7+13);
+  for(let i=0;i<150;i++){const x=r()*W,y=r()*H,rad=.6+r()*1.9;c.globalAlpha=.14+r()*.5;c.fillStyle=r()>.85?'#ffc857':'#cfc6ff';c.beginPath();c.arc(x,y,rad,0,6.283);c.fill();}
+  c.globalAlpha=1;
+  const bits=hexBits(h);
+  const bw=W*.52,bh=64,gap=52;
+  const x0=(W-bw)/2;const stackTop=560;let y0=stackTop;
+  c.shadowColor='rgba(255,200,87,.5)';c.shadowBlur=32;
+  for(let i=0;i<6;i++){
+    const solid=((bits>>(i*2))&1)===1;
+    const y=y0+(5-i)*(bh+gap);
+    c.fillStyle='#ffc857';
+    if(solid)c.fillRect(x0,y,bw,bh);
+    else{c.fillRect(x0,y,bw*.42,bh);c.fillRect(x0+bw*.58,y,bw*.42,bh);}
+  }
+  c.shadowBlur=0;
+  c.textAlign='center';
+  c.fillStyle='#ffc857';c.font='600 42px system-ui,sans-serif';
+  c.fillText('Г Е К С А Г Р А М М А   № '+h.n,W/2,300);
+  const base=y0+6*(bh+gap)+110;
+  c.fillStyle='#efeaff';c.font='700 84px system-ui,sans-serif';
+  c.fillText(h.rus.toUpperCase(),W/2,base);
+  c.fillStyle='#b7a8ff';c.font='600 50px system-ui,sans-serif';
+  c.fillText('«'+h.tr+'»',W/2,base+72);
+  c.fillStyle='#8b81b8';c.font='500 38px system-ui,sans-serif';
+  const keys=h.keys.join(' · ');
+  c.fillText(keys.length>44?keys.slice(0,43)+'…':keys,W/2,base+142);
+  if(q){c.fillStyle='#efeaff';c.font='italic 40px system-ui,sans-serif';
+    c.fillText('«'+(q.length>52?q.slice(0,51)+'…':q)+'»',W/2,base+230);}
+  c.fillStyle='#6d5df6';c.font='700 38px system-ui,sans-serif';
+  c.fillText('МИСТИЧЕСКАЯ АКАДЕМИЯ',W/2,H-130);
+  c.fillStyle='#8b81b8';c.font='500 30px system-ui,sans-serif';
+  c.fillText(new Date().toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'})+' · твои вопросы не покидают устройство',W/2,H-78);
+  return cv;
+}
+function openShareCard(h,q){
+  const cv=drawHexagramCard(h,q);
+  const url=cv.toDataURL('image/png');
+  const txt='Гексаграмма №'+h.n+' '+h.rus+' «'+h.tr+'» · '+h.keys.join(', ')+'\nМистическая Академия';
+  openModal('<div class="mhead"><span class="mic" aria-hidden="true">'+ic('spark',24)+'</span><div><h3 id="modalTitle">Карточка расклада</h3><p>для сторис и мессенджеров · 1080×1920</p></div></div>'+
+  '<img id="modalImg" src="'+url+'" alt="Карточка гексаграммы №'+h.n+'" style="width:100%;border-radius:14px;border:1px solid var(--line)">'+
+  '<div class="row" style="margin-top:12px"><button class="btn gold block" id="scSave">'+ic('down',16)+'Сохранить PNG</button></div>'+
+  '<div class="row" style="margin-top:8px"><button class="btn ghost" id="scShare" style="flex:1">'+ic('users',16)+'Поделиться</button><button class="btn ghost" id="scCopy" style="flex:1">'+ic('book',16)+'Скопировать текст</button></div>',{
+  onOpen(md){
+    md.querySelector('#scSave').addEventListener('click',()=>{
+      const a=document.createElement('a');a.href=url;a.download='geksagramma-'+h.n+'.png';document.body.appendChild(a);a.click();a.remove();
+      toast('PNG сохранён ✦',{icon:'check',gold:true});
+    });
+    md.querySelector('#scShare').addEventListener('click',()=>{
+      cv.toBlob(function(b){
+        const f=new File([b],'geksagramma-'+h.n+'.png',{type:'image/png'});
+        if(navigator.share&&navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],title:'Гексаграмма №'+h.n,text:txt}).catch(function(){});
+        else{const a=document.createElement('a');a.href=url;a.download=f.name;a.click();toast('Шеринг недоступен — PNG сохранён',{icon:'info'});}
+      },'image/png');
+    });
+    md.querySelector('#scCopy').addEventListener('click',async()=>{
+      try{await navigator.clipboard.writeText(txt);toast('Текст расклада скопирован ✦',{icon:'check'});}
+      catch(e){const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();toast('Текст скопирован ✦',{icon:'check'});}
+    });
+  }});
+}
 function renderIqResult(scope,p){
   const box=scope.querySelector('#iqResult');
   const hx=HEX[p.n];
@@ -1451,7 +1533,7 @@ function renderIqResult(scope,p){
   '<div class="scrollbox" style="margin-top:9px"><div class="st">Совет</div>'+esc(hx.adv)+'</div>'+
   '<div class="row" style="margin-top:12px">'+
   '<button class="btn ghost" id="iqAgain"'+(left>0?'':' disabled')+'>'+ic('redo',16)+'Спросить ещё раз</button>'+
-  '<button class="btn violet" id="iqSave" style="background:linear-gradient(120deg,#9b5df6,#ff5da2);color:#fff">'+ic('book',16)+'В журнал</button></div>'+
+  '<button class="btn violet" id="iqSave" style="background:linear-gradient(120deg,#9b5df6,#ff5da2);color:#fff">'+ic('book',16)+'В журнал</button><button class="btn ghost" id="iqCard">'+ic('spark',16)+'Карточка</button></div>'+
   '<div class="small '+(left>0?'dim':'gold')+'" id="iqLeft" style="margin-top:7px">'+(left>0?('Переспросов осталось: '+left):'Лимит переспросов на этот вопрос исчерпан — задай новый вопрос.')+'</div>'+
   '<div class="small dim" style="margin-top:7px">Гексаграмма добавлена в коллекцию — смотри в разделе «Колода».</div>';
   const ag=box.querySelector('#iqAgain');
@@ -1460,6 +1542,8 @@ function renderIqResult(scope,p){
     let n=ri(64);if(n===p.n)n=(n+1+ri(63))%64;
     p.n=n;p.anim=true;renderIqResult(scope,p);
   });
+  const cardBtn=box.querySelector('#iqCard');
+  if(cardBtn)cardBtn.addEventListener('click',()=>{openShareCard(hx,(scope.querySelector('#iq').value||'').trim());});
   box.querySelector('#iqSave').addEventListener('click',()=>{
     const q=(scope.querySelector('#iq').value||'').trim();
     if(q.length<3){toast('Сначала задай вопрос — он попадёт в журнал',{icon:'info'});return;}
@@ -1588,7 +1672,7 @@ function openHexModal(h){
   '<details class="acc" style="margin-top:12px"><summary>'+ic('target',16)+'Меняющиеся строки</summary><div class="body">'+
   '<div class="small mut" style="margin-bottom:4px">Отметь линии, которые меняются (ян ↔ инь) — покажу гексаграмму перехода.</div>'+lines+
   '<div id="chgRes" class="small" style="margin-top:10px;color:var(--gold)"></div></div></details>'+
-  '<div class="row" style="margin-top:14px"><input class="inp" id="hmQ" placeholder="Вопрос для журнала (необязательно)" style="flex:1;min-width:170px"><button class="btn gold" id="hmSave" style="flex:none">'+ic('book',16)+'В журнал</button></div>',{
+  '<div class="row" style="margin-top:14px"><input class="inp" id="hmQ" placeholder="Вопрос для журнала (необязательно)" style="flex:1;min-width:170px"><button class="btn gold" id="hmSave" style="flex:none">'+ic('book',16)+'В журнал</button><button class="btn ghost" id="hmCard" style="flex:none">'+ic('spark',16)+'Карточка</button></div>',{
   onOpen(md){
     const res=md.querySelector('#chgRes');
     md.querySelectorAll('.chg').forEach(cb=>cb.addEventListener('change',()=>{
@@ -1597,6 +1681,7 @@ function openHexModal(h){
       const nh=hexFromBits(bits);
       res.textContent=nh>=0?('Гексаграмма перехода: №'+HEX[nh].n+' '+HEX[nh].rus+' «'+HEX[nh].tr+'» — то, к чему всё приходит, если линии изменятся.'):'Гексаграмма перехода определена.';
     }));
+    md.querySelector('#hmCard').addEventListener('click',()=>openShareCard(h,(md.querySelector('#hmQ').value||'').trim()));
     md.querySelector('#hmSave').addEventListener('click',()=>{
       const qv=(md.querySelector('#hmQ').value||'').trim();
       if(qv&&qv.length<3){toast('Вопрос короткий — минимум 3 символа',{icon:'info'});return;}
