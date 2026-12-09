@@ -73,7 +73,8 @@ input,select,textarea{font-family:var(--ui)}
 .logo .sig{width:36px;height:36px;flex:none;border-radius:12px;display:grid;place-items:center;color:var(--gold);background:conic-gradient(from 210deg,#6d5df6,#ff5da2,#ffc857,#3ce8b0,#6d5df6);box-shadow:0 0 18px rgba(139,123,255,.5);animation:sigspin 14s linear infinite}
 @keyframes sigspin{to{filter:hue-rotate(360deg)}}
 .logo .sig b{width:30px;height:30px;border-radius:9px;background:#171334;display:grid;place-items:center}
-.logo h1{font-family:var(--disp);font-size:15px;font-weight:700;line-height:1.12;letter-spacing:.2px;white-space:nowrap}
+.logo h1{font-family:var(--disp);font-size:15px;font-weight:700;line-height:1.12;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.logo>.beta{flex:none;margin-left:0}
 .logo small{display:block;font-family:var(--ui);font-size:9.5px;font-weight:600;color:var(--mut);letter-spacing:.4px}
 .beta{font-size:8.5px;font-weight:800;letter-spacing:1px;color:#1c1503;background:linear-gradient(90deg,var(--gold),var(--gold2));padding:2px 6px;border-radius:6px;vertical-align:2px;margin-left:5px}
 .hud{margin-left:auto;display:flex;align-items:center;gap:6px}
@@ -101,7 +102,7 @@ input,select,textarea{font-family:var(--ui)}
 .sec{margin:22px 0 12px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
 .sec h2{font-family:var(--disp);font-size:20px;font-weight:700}
 .sec .mark{color:var(--gold)}
-.sec small{color:var(--dim);font-size:12px;margin-left:auto;text-align:right}
+.sec small{color:var(--dim);font-size:12px;flex:1 1 100%;margin:3px 0 0;text-align:left}
 .card{background:linear-gradient(160deg,rgba(38,32,78,.85),rgba(24,20,50,.92));border:1px solid var(--line);border-radius:var(--r);padding:18px;position:relative;overflow:hidden}
 .card::before{content:'';position:absolute;inset:0;background:radial-gradient(600px 120px at 20% -10%,rgba(139,123,255,.14),transparent);pointer-events:none}
 .card+.card{margin-top:12px}
@@ -159,6 +160,7 @@ button.tag:hover{border-color:var(--vio2);color:var(--tx)}
 .pr4 button.done{border-color:rgba(60,232,176,.5);background:rgba(60,232,176,.08)}
 .pr4 button.done .nm{color:var(--ok)}
 .pr4 .check{position:absolute;top:5px;right:6px;color:var(--ok)}
+@media(max-width:360px){.ritual{flex-direction:column;align-items:stretch}.ritual .ring{align-self:center}.ritual>div{width:100%}.pr4{grid-template-columns:repeat(3,1fr)}}
 .portals{display:grid;grid-template-columns:1fr;gap:11px}
 @media(min-width:600px){.portals{grid-template-columns:1fr 1fr}}
 .portal{display:flex;gap:14px;align-items:center;text-align:left;padding:16px;border-radius:var(--r);border:1px solid var(--line);background:linear-gradient(150deg,rgba(38,32,78,.85),rgba(22,18,46,.95));transition:.22s;position:relative;overflow:hidden;min-height:44px}
@@ -226,6 +228,13 @@ textarea.inp{resize:vertical;min-height:70px;font-weight:500}
 
 /* ---------- spirits ---------- */
 .spgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}
+.sp{border:1px solid var(--line);border-radius:16px;padding:12px 7px 10px;background:rgba(26,22,54,.75);display:flex;flex-direction:column;align-items:center;gap:6px;transition:.2s;position:relative;min-width:0}
+.sp:hover{transform:translateY(-3px);border-color:var(--vio2)}
+.sp .sigil{width:36px;height:36px}
+.sp b{font-size:11.5px;font-weight:800;text-align:center;line-height:1.2}
+.sp small{font-size:9px;color:var(--dim);text-align:center;line-height:1.25;overflow-wrap:anywhere;max-width:100%}
+.sp.known{border-color:rgba(60,232,176,.45);background:linear-gradient(160deg,rgba(60,232,176,.08),rgba(26,22,54,.8))}
+.sp.known b{color:var(--ok)}
 .spirit{border:1px solid var(--line);border-radius:16px;padding:12px 6px 10px;background:rgba(26,22,54,.75);display:flex;flex-direction:column;align-items:center;gap:6px;transition:.2s;position:relative;min-height:44px}
 .spirit .av{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 32% 28%,var(--wc,#3a3170),#161233);border:1.5px solid var(--wc,#4a3f8f);position:relative;transition:.25s;color:var(--wc,#b7a8ff)}
 .spirit .nm{font-size:10.5px;font-weight:800;text-align:center;line-height:1.2}
@@ -322,8 +331,13 @@ textarea.inp{resize:vertical;min-height:70px;font-weight:500}
 .xpbar .track i{display:block;height:100%;background:linear-gradient(90deg,var(--vio),var(--magenta),var(--gold));border-radius:99px;transition:width .6s;position:relative}
 .xpbar .track i::after{content:'';position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.4) 50%,transparent 70%);animation:shimmer 2.2s linear infinite}
 @keyframes shimmer{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
-.achgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-.ach{border:1px solid var(--line);border-radius:15px;padding:12px;background:rgba(26,22,54,.7);display:flex;gap:11px;align-items:center}
+.achgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.ach{border:1px solid var(--line);border-radius:15px;padding:12px;background:rgba(26,22,54,.7);display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 11px;align-items:center;min-width:0}
+.ach .atx{min-width:0}
+.ach .atx small{display:block;overflow-wrap:anywhere}
+.abarwrap{grid-column:1/-1;display:flex;align-items:center;gap:8px;min-width:0}
+.abarwrap .abar{flex:1;margin-top:0;min-width:0}
+.abarwrap small{font-size:10px;color:var(--dim);white-space:nowrap}
 .ach .ai{flex:none;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;font-size:20px;background:radial-gradient(circle at 30% 25%,#3a3170,#191437);filter:grayscale(1) brightness(.6);border:1px solid var(--line)}
 .ach.got .ai{filter:none;border-color:rgba(255,200,87,.5);box-shadow:0 0 14px rgba(255,200,87,.35);background:radial-gradient(circle at 30% 25%,#5a4390,#2a2054)}
 .ach b{font-size:12.5px;display:block;line-height:1.25}
@@ -484,6 +498,10 @@ textarea.inp{resize:vertical;min-height:70px;font-weight:500}
 .ln{flex:none;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:radial-gradient(circle at 30% 25%,#4a3f8f,#1c1740);border:1px solid var(--line2);color:var(--gold);font-family:var(--num);font-size:13px;font-weight:700}
 .chartwrap{position:relative}
 .dot{width:10px;height:10px;border-radius:50%;flex:none;display:inline-block}
+.termrow{display:flex;align-items:center;gap:11px;width:100%;text-align:left;font:inherit;color:var(--tx);padding:11px 13px;margin-top:8px;border:1px solid var(--line);border-radius:14px;background:rgba(26,22,54,.7);cursor:pointer;transition:border-color .15s,transform .15s}
+.termrow:hover{border-color:var(--vio2);transform:translateY(-1px)}
+.termrow small{line-height:1.35}
+.termrow .tag{padding:4px 9px;min-height:0;font-size:11px;white-space:nowrap;background:transparent}
 .chg{cursor:pointer}
 .chit{cursor:pointer}
 
@@ -505,7 +523,8 @@ textarea.inp{resize:vertical;min-height:70px;font-weight:500}
   <div class="wrap">
     <div class="logo">
       <span class="sig" aria-hidden="true"><b id="logoSig"></b></span>
-      <h1>Мистическая Академия<span class="beta">beta</span><small>практики · И Цзин · Игры разума</small></h1>
+      <h1>Мистическая Академия<small>практики · И Цзин · Игры разума</small></h1>
+      <span class="beta" style="margin-left:-3px">beta</span>
     </div>
     <div class="hud">
       <span class="chip fire" id="chipStreak" title="Серия дней"></span>
@@ -630,7 +649,7 @@ const WMAP=Object.fromEntries(WORLDS.map(w=>[w.id,w]));
 
 const TERMS=[
 {id:'t1',cat:'Осознанность',term:'Осознанность',sub:'видеть, что происходит с тобой прямо сейчас',def:'Способность замечать мысли, эмоции и телесные ощущения в моменте, не оценивая их.',ex:'«Осознанность» — замечать, что злишься, ещё до крика.'},
-{id:'t2',cat:'Осознанность',term:'Ментальный шум',sub:'внутреннее «radio», которое мешает слышать себя',def:'Поток навязчивых мыслей, который крутится по кругу и отвлекает от настоящего момента.',ex:'Перед сном ментальный шум не даёт уснуть — помогает выгрузка мыслей на бумагу.'},
+{id:'t2',cat:'Осознанность',term:'Ментальный шум',sub:'внутреннее «радио», которое мешает слышать себя',def:'Поток навязчивых мыслей, который крутится по кругу и отвлекает от настоящего момента.',ex:'Перед сном ментальный шум не даёт уснуть — помогает выгрузка мыслей на бумагу.'},
 {id:'t3',cat:'Осознанность',term:'Наблюдатель',sub:'та часть тебя, что умеет смотреть со стороны',def:'Метапозиция: часть сознания, которая может наблюдать за собственными мыслями и чувствами без слияния с ними.',ex:'«Есть наблюдатель» — практика разделения «я» и «мои мысли».'},
 {id:'t4',cat:'Дыхание',term:'Дыхание 4-7-8',sub:'вдох на 4, задержка на 7, выдох на 8',def:'Техника успокоения: вдох на 4 счёта, задержка на 7, медленный выдох на 8. Активирует парасимпатику.',ex:'При панике: 4 цикла дыхания 4-7-8 — пульс падает.'},
 {id:'t5',cat:'Дыхание',term:'Когерентное дыхание',sub:'ровное дыхание ~6 циклов в минуту',def:'Дыхание с частотой около 6 циклов/мин (вдох 5 — выдох 5), при котором сердцебиение и дыхание синхронизируются.',ex:'5 минут когерентного дыхания повышают вариабельность ритма сердца.'},
@@ -641,13 +660,13 @@ const TERMS=[
 {id:'t10',cat:'Привычки',term:'Петля привычки',sub:'триггер → действие → награда',def:'Цикл: триггер → действие → награда. Новая привычка встраивается в существующую петлю.',ex:'Триггер: кофе → награда: 5 минут дыхания вместо скролла.'},
 {id:'t11',cat:'Привычки',term:'Триггер',sub:'то, что запускает автоматическое поведение',def:'Сигнал из среды или состояния, запускающий автоматическое поведение.',ex:'Уведомление телефона — триггер потянуться за едой.'},
 {id:'t12',cat:'И Цзин',term:'И Цзин',sub:'китайская «Книга перемен», 64 гексаграммы',def:'«Книга перемен» — древнекитайский канон из 64 гексаграмм, инструмент работы с неопределённостью через образ и совет.',ex:'Спросил И Цзин — получил направление, а не предсказание.'},
-{id:'t13',cat:'И Цзин',term:'Гексаграмма',sub:'один из 64 образов-ситуаций И Цзин',def:'Шестириечный символ И Цзин, описывающий типичную жизненную ситуацию и линию её развития.',ex:'64 гексаграммы покрывают базовые сценарии изменений.'},
+{id:'t13',cat:'И Цзин',term:'Гексаграмма',sub:'один из 64 образов-ситуаций И Цзин',def:'Символ из шести черт И Цзин, описывающий типичную жизненную ситуацию и линию её развития.',ex:'64 гексаграммы покрывают базовые сценарии изменений.'},
 {id:'t14',cat:'И Цзин',term:'Триграмма',sub:'тройная черта — «кирпичик» гексаграммы',def:'Тройной символ (три черты), «строительный блок» гексаграммы: восемь базовых ситуаций.',ex:'Гексаграмма — это две триграммы: как ты + что снаружи.'},
 {id:'t15',cat:'Символы',term:'Архетип',sub:'universal сюжет, который узнают все культуры',def:'Универсальный образ-модель (Мучитель, Тень, Мудрец), повторяющаяся в мифах и снах всех культур.',ex:'Архетип Тени — то, в чём человек отрицает себе.'},
 {id:'t16',cat:'Символы',term:'Синхрония',sub:'смысловые совпадения без причинной связи',def:'«Значимое совпадение» (Юнг): событие и образ совпадают по смыслу, а не по причине.',ex:'Думал о переменах — увидел карту с путями. Синхрония.'},
 {id:'t17',cat:'Психика',term:'Тень',sub:'то, что ты в себе не признаёшь',def:'Вытесненная часть психики: желания и качества, которые человек в себе не признаёт. Интеграция Тени — путь к цельности.',ex:'Раздражает чужая наглость — часто это собственная вытесненная наглость (Тень).'},
 {id:'t18',cat:'Психика',term:'Руминация',sub:'жевание мыслей по кругу',def:'Навязчивое мысленное прокручивание одних и тех же переживаний без решения. Отличать от рефлексии: рефлексия ведёт к выводу.',ex:'Руминация: «почему я так сказал» 40 минут. Рефлексия: «что сделать иначе» 5 минут.'},
-{id:'t19',cat:'Тело',term:'Вагусный тонус',sub:'уровень «спокойствия» блуждающего нерва',def:'Мера «спокойствия» блуждающего нерва: чем выше — тем спокойнее сердце, дыхание и поведение. Растёт от длинного выдоха, холода, пения.',ex:'Длинный выдох поднимает вагусный тонус — отсюда эффект успокоения.'},
+{id:'t19',cat:'Тело',term:'Вагальный тонус',sub:'уровень «спокойствия» блуждающего нерва',def:'Мера «спокойствия» блуждающего нерва: чем выше — тем спокойнее сердце, дыхание и поведение. Растёт от длинного выдоха, холода, пения.',ex:'Длинный выдох поднимает вагусный тонус — отсюда эффект успокоения.'},
 {id:'t20',cat:'Тело',term:'Интероцепция',sub:'читать сигналы своего тела',def:'Способность ощущать сигналы внутренних органов: голод, пульс, дыхание, напряжение. Тренируется сканированием тела.',ex:'Скан тела учит различать «устал» и «тревожно» — это разные действия.'},
 {id:'t21',cat:'Методы',term:'Фрёминг',sub:'GROW: цель → реальность → варианты → шаги',def:'Коучинговый протокол GROW: Goal — Reality — Options — Will. Структура разговора о изменениях.',ex:'Фрёминг с собой по шагам: Чего хочу? Что есть? Какие варианты? Что сделаю?'},
 {id:'t22',cat:'Методы',term:'Рефрейминг',sub:'сменить рамку — изменится смысл',def:'Смена рамки интерпретации: тот же факт в другой рамке меняет эмоциональную реакцию.',ex:'«Провал» → «данные о том, что не работает». Рефрейминг.'},
@@ -2078,7 +2097,7 @@ function flushKeys(){_keyOffs.forEach(f=>{try{f();}catch(e){}});_keyOffs.length=
 const _baseRender=render;
 render=function(){stopRun();flushTimers();flushKeys();_baseRender();};
 /* ============ cats / advice / bridges / constellations ============ */
-const CATS2=['Осознанность','Психика','Состояния','Тело','Дыхание','Привычки','Методы','Символы','Группа'];
+const CATS2=['Осознанность','Психика','Состояния','Тело','Дыхание','Привычки','Методы','Символы','Группа','И Цзин'];
 const CATCOLOR={'Осознанность':'#3ce8b0','Психика':'#9b5df6','Состояния':'#ff5da2','Тело':'#4ade80','Дыхание':'#4cc9f0','Привычки':'#ff7a45','Методы':'#ffc857','Символы':'#c9a7ff','Группа':'#8ea2ff','И Цзин':'#c9a7ff'};
 const CATADVICE={
 'Осознанность':'Познакомься: назови понятие вслух и найди, где оно живёт в теле. Подыши туда 5 циклов — и стань союзником.',
@@ -2295,8 +2314,7 @@ VIEWS['progress:home']={html(){
   '<div class="small dim" style="margin-top:6px">Серия: <b style="color:var(--gold)">'+S.streak+'</b> '+plural(S.streak,'день','дня','дней')+(freezeReady?' · заморозка ❄ готова':' · заморозка использована '+dLabel(S.freez))+'</div></div></section>'+
   '<section class="sec"><h2>XP за 14 дней</h2><small>честный график: только реальные начисления</small></section>'+
   '<section class="card">'+xpChartHTML()+'</section>'+
-  '<section class="sec"><h2>Энергия за 14 дней</h2><small>дельта «до → после» по реальным замерам состояний</small></section>'+
-  '<section class="card" id="energyCard">'+energyChartHTML()+'</section>'+
+  '<div id="energyCard" style="margin-top:6px">'+energyChartHTML()+'</div>'+
   '<section class="sec"><h2>Статистика</h2></section>'+
   '<section class="grid g2">'+
   '<div class="card stat"><b>'+(S.stats.practices||0)+'</b><span class="small mut">практик пройдено</span></div>'+
@@ -2310,8 +2328,8 @@ VIEWS['progress:home']={html(){
   '<section class="achgrid">'+ACH.map(a=>{
     const on=S.ach.includes(a.id);
     let bar='';
-    if(!on&&ACHP[a.id]){const cur=Math.min(ACHP[a.id](S),ACHT[a.id]);const pct=Math.round(cur/ACHT[a.id]*100);bar='<div class="abar" aria-hidden="true"><i style="width:'+pct+'%"></i></div><small style="color:var(--dim)">'+cur+' / '+ACHT[a.id]+'</small>';}
-    return '<div class="ach'+(on?' on':'')+'" aria-label="'+esc(a.name)+': '+esc(a.d)+(on?', получено':'')+'"><span class="ai" aria-hidden="true">'+ic(a.svg||'spark',20)+'</span><b>'+esc(a.name)+'</b><small>'+esc(a.d)+'</small>'+bar+'</div>';
+    if(!on&&ACHP[a.id]){const cur=Math.min(ACHP[a.id](S),ACHT[a.id]);const pct=Math.round(cur/ACHT[a.id]*100);bar='<div class="abarwrap"><div class="abar" aria-hidden="true"><i style="width:'+pct+'%"></i></div><small>'+cur+' / '+ACHT[a.id]+'</small></div>';}
+    return '<div class="ach'+(on?' on':'')+'" aria-label="'+esc(a.name)+': '+esc(a.d)+(on?', получено':'')+'"><span class="ai" aria-hidden="true">'+ic(a.svg||'spark',20)+'</span><span class="atx"><b>'+esc(a.name)+'</b><small>'+esc(a.d)+'</small></span>'+bar+'</div>';
   }).join('')+'</section>'+
   '<section class="sec"><h2>Данные</h2><small>экспорт · импорт · сброс — всё под контролем</small></section>'+
   '<section class="card"><div class="row">'+
