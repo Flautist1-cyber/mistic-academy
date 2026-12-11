@@ -31,8 +31,16 @@ def token():
 def api(method, **params):
     url = "https://api.telegram.org/bot{}/{}".format(token(), method)
     req = urllib.request.Request(url, data=urllib.parse.urlencode(params).encode())
-    with urllib.request.urlopen(req, timeout=20) as r:
-        return json.loads(r.read().decode())
+    try:
+        with urllib.request.urlopen(req, timeout=20) as r:
+            return json.loads(r.read().decode())
+    except urllib.error.HTTPError as e:
+        body = e.read().decode(errors="replace")[:200]
+        print("TG HTTP {} on {}: {}".format(e.code, method, body))
+        raise
+    except Exception as e:
+        print("TG conn error on {}: {}".format(method, e))
+        raise
 
 def load_state():
     try:
@@ -42,6 +50,8 @@ def load_state():
         return {"chats": {}, "optout": [], "last_sent": "", "offset": 0}
 
 def main():
+    t = token()
+    print("token fp: {}...{} len={}".format(t[:12], t[-6:], len(t)))
     state = load_state()
     # 1) забираем и обрабатываем новые сообщения
     try:
