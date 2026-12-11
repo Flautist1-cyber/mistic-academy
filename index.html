@@ -935,6 +935,17 @@ function cocStage(){
   c.hi=Math.max(c.hi||0,st);
   return c.hi;
 }
+function cocIdle(){
+ try{
+  const ks=Object.keys(S.days||{}).filter(k=>{try{return ((S.days[k]||{}).p||[]).length>0;}catch(e){return false;}});
+  const last=ks.sort().pop()||S.lastDay||'';
+  if(!last)return 99;
+  const t=new Date(String(last).length>10?last:last+'T12:00:00').getTime();
+  if(!isFinite(t))return 99;
+  return Math.max(0,Math.round((Date.now()-t)/864e5));
+ }catch(e){return 0;}
+}
+function cocHungry(){const c=S.coc;return !!(c&&c.awake&&cocIdle()>=2);}
 function cocSkin(){return COCSKINS[(S.coc&&S.coc.skin)||0]||COCSKINS[0];}
 function cocoonSVG(st,o){
   o=o||{};const k=cocSkin();const pl=cocPulse();
@@ -985,11 +996,12 @@ function cocoonSVG(st,o){
 }
 function cocHTML(){
   const c=S.coc||{};const st=cocStage();const pl=cocPulse();
+  const hg=cocHungry(),idleD=cocIdle();
   let want=null;try{want=cocWant();}catch(e){}
   if(st<=0)return '<section class="card" style="margin-top:12px"><button class="cocrow" data-act="coccoc"><span aria-hidden="true" style="flex:none">'+cocoonSVG(0,{size:84,uid:'h'})+'</span><span style="flex:1;min-width:0;text-align:left"><b style="font-family:var(--disp);font-size:16px">Яйцо в тумане</b><div class="small dim" style="margin-top:4px">Муна греет яйцо. Разбуди его первой практикой — и дай ему имя.</div></span>'+ic('fwd',16)+'</button></section>';
   const nm=c.name?esc(c.name):'Безымянный кокон';
   const plLine=pl!=null?('Пульс кокона — твоя дельта: <b style="color:'+(pl>0?'#3fd6a8':pl<0?'#ff8fa0':'#ffc857')+'">'+(pl>0?'+':'')+pl+'</b> · '+esc(COCST[st].d)):'Кокон ждёт замеров: практика с оценкой «до/после» — и его пульс станет твоей реальной дельтой.';
-  return '<section class="card" style="margin-top:12px"><button class="cocrow" data-act="coccoc"><span aria-hidden="true" style="flex:none">'+cocoonSVG(st,{size:96,uid:'h'})+'</span><span style="flex:1;min-width:0;text-align:left"><span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="font-family:var(--disp);font-size:16px">'+nm+'</b><span class="chip" style="border-color:rgba(255,200,87,.4);color:var(--gold);font-size:10.5px">'+esc(COCST[st].n)+'</span></span><div class="small dim" style="margin-top:4px;line-height:1.45">'+plLine+'</div>'+(want&&want.need?'<div class="small" style="margin-top:3px;color:#b7a8ff">🥚 Чего просит: '+esc(want.t)+' ('+want.cur+'/'+want.need+')</div>':'')+'</span>'+ic('fwd',16)+'</button></section>';
+  return '<section class="card" style="margin-top:12px"><button class="cocrow" data-act="coccoc"><span aria-hidden="true" style="flex:none'+(hg?';filter:grayscale(.8) brightness(.65)':'')+'">'+cocoonSVG(st,{size:96,uid:'h'})+'</span><span style="flex:1;min-width:0;text-align:left"><span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="font-family:var(--disp);font-size:16px">'+nm+'</b><span class="chip" style="border-color:rgba(255,200,87,.4);color:var(--gold);font-size:10.5px">'+esc(COCST[st].n)+'</span></span><div class="small dim" style="margin-top:4px;line-height:1.45">'+plLine+'</div>'+(want&&want.need?'<div class="small" style="margin-top:3px;color:#b7a8ff">🥚 Чего просит: '+esc(want.t)+' ('+want.cur+'/'+want.need+')</div>':'')+(hg?'<div class="small" style="margin-top:3px;color:#ffb3c8">🥚 Тускнеет: '+idleD+' дн. без практик — накорми его, и свечение вернётся</div>':'')+'</span>'+ic('fwd',16)+'</button></section>';
 }
 function cocModal(){
   const c=S.coc;const st=cocStage();const pl=cocPulse();
@@ -1001,7 +1013,7 @@ function cocModal(){
    '<button id="cocPetBox" data-act="cocpet" aria-label="Погладить кокон" style="position:relative;background:none;border:0;padding:6px;cursor:pointer;display:inline-block"><span style="filter:drop-shadow(0 0 18px rgba(157,139,255,.35));display:block">'+cocoonSVG(st,{size:104,uid:'m'})+'</span><span class="small dim" style="display:block;margin-top:2px">нажми — погладить ✦</span></button>'+
    '<h3 id="modalTitle" style="font-family:var(--disp);font-size:20px;margin-top:6px">'+(c.name?esc(c.name):'Кокон')+' · '+esc(COCST[st].n)+'</h3>'+
    '<p class="small mut" style="margin-top:6px;line-height:1.5">'+esc(COCST[st].d)+'</p>'+
-   '<div class="small" style="margin-top:8px">'+plLine+'</div>'+
+   '<div class="small" style="margin-top:8px">'+plLine+'</div>'+(cocHungry()?'<div class="small" style="margin-top:6px;color:#ffb3c8">🥚 Голодает: '+cocIdle()+' дн. без практик. Кокон тускнеет — любая практика вернёт ему свечение.</div>':'')+
    ((c.molt||0)>0?'<div class="small" style="margin-top:6px;color:#ffb3c8">🌀 Линька: '+(c.molt)+ ' — каждый пропуск стал +1 стойкостью. Кокон не умирает, он растёт через скидку панциря.</div>':'')+
    '<div class="scrollbox" style="margin-top:10px;text-align:left"><div class="st">Чем кормится</div><div style="margin-top:4px">'+feed+'</div></div>'+
    (function(){const w=cocWant();const pct=w.need?Math.min(100,Math.round(w.cur/w.need*100)):100;return '<div class="scrollbox" style="margin-top:8px;text-align:left"><div class="st">Чего просит кокон</div><div class="small" style="margin-top:4px;line-height:1.45">'+esc(w.t)+(w.extra?' · '+esc(w.extra):'')+'</div>'+(w.need?'<div style="height:8px;border-radius:6px;background:rgba(255,255,255,.08);margin-top:6px;overflow:hidden"><div style="height:100%;width:'+pct+'%;border-radius:6px;background:linear-gradient(90deg,#9d8bff,#ffc857)"></div></div><div class="small dim" style="margin-top:3px">'+w.cur+' / '+w.need+(w.feed?' · он любит: '+esc(w.feed):'')+'</div>':'')+'<button class="btn gold block" data-act="wprac" data-id="'+w.pid+'" style="margin-top:8px">Пойти кормить кокон →</button></div>';})()+
@@ -1057,6 +1069,7 @@ function cocPet(){
   let msg;
   if(c.petN<=3){S.xp=(S.xp||0)+1;msg=PETLINES[(c.petN-1)%PETLINES.length]+' +1 XP';sfx('purr');}
   else{msg=PETLINES[c.pet%PETLINES.length];sfx('match');}
+  if(cocHungry())msg='🥚 '+msg+' — кокону не хватает практик';
   save();
   const box=$('#cocPetBox');
   if(box){
