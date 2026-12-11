@@ -929,7 +929,8 @@ function cocStage(){
   const P=(S.stats&&S.stats.practices)||0,L=lvlOf(S.xp),K=(S.known||[]).length;
   let st=Math.max(1,c.hi||0);
   if(P>=3)st=Math.max(st,2);
-  if(st>=2&&(P>=7||(c.molt||0)>=1||S.streak>=7))st=Math.max(st,3);
+  let bw=0;try{bw=Object.values(S.bosses||{}).reduce((s,b)=>s+((b&&b.w)||0),0);}catch(e){}
+  if(st>=2&&(P>=7||(c.molt||0)>=1||S.streak>=7||bw>=1))st=Math.max(st,3);
   if(st>=3&&L>=3&&K>=10)st=Math.max(st,4);
   if(st>=4&&L>=5)st=Math.max(st,5);
   c.hi=Math.max(c.hi||0,st);
@@ -1001,7 +1002,22 @@ function cocHTML(){
   if(st<=0)return '<section class="card" style="margin-top:12px"><button class="cocrow" data-act="coccoc"><span aria-hidden="true" style="flex:none">'+cocoonSVG(0,{size:84,uid:'h'})+'</span><span style="flex:1;min-width:0;text-align:left"><b style="font-family:var(--disp);font-size:16px">Яйцо в тумане</b><div class="small dim" style="margin-top:4px">Муна греет яйцо. Разбуди его первой практикой — и дай ему имя.</div></span>'+ic('fwd',16)+'</button></section>';
   const nm=c.name?esc(c.name):'Безымянный кокон';
   const plLine=pl!=null?('Пульс кокона — твоя дельта: <b style="color:'+(pl>0?'#3fd6a8':pl<0?'#ff8fa0':'#ffc857')+'">'+(pl>0?'+':'')+pl+'</b> · '+esc(COCST[st].d)):'Кокон ждёт замеров: практика с оценкой «до/после» — и его пульс станет твоей реальной дельтой.';
-  return '<section class="card" style="margin-top:12px"><button class="cocrow" data-act="coccoc"><span aria-hidden="true" style="flex:none'+(hg?';filter:grayscale(.8) brightness(.65)':'')+'">'+cocoonSVG(st,{size:96,uid:'h'})+'</span><span style="flex:1;min-width:0;text-align:left"><span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="font-family:var(--disp);font-size:16px">'+nm+'</b><span class="chip" style="border-color:rgba(255,200,87,.4);color:var(--gold);font-size:10.5px">'+esc(COCST[st].n)+'</span></span><div class="small dim" style="margin-top:4px;line-height:1.45">'+plLine+'</div>'+(want&&want.need?'<div class="small" style="margin-top:3px;color:#b7a8ff">🥚 Чего просит: '+esc(want.t)+' ('+want.cur+'/'+want.need+')</div>':'')+(hg?'<div class="small" style="margin-top:3px;color:#ffb3c8">🥚 Тускнеет: '+idleD+' дн. без практик — накорми его, и свечение вернётся</div>':'')+'</span>'+ic('fwd',16)+'</button></section>';
+  return '<section class="card" style="margin-top:12px"><button class="cocrow" data-act="coccoc"><span aria-hidden="true" style="flex:none'+(hg?';filter:grayscale(.8) brightness(.65)':'')+'">'+cocoonSVG(st,{size:96,uid:'h'})+'</span><span style="flex:1;min-width:0;text-align:left"><span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="font-family:var(--disp);font-size:16px">'+nm+'</b><span class="chip" style="border-color:rgba(255,200,87,.4);color:var(--gold);font-size:10.5px">'+esc(COCST[st].n)+'</span></span><div class="small dim" style="margin-top:4px;line-height:1.45">'+plLine+'</div>'+(want&&want.need?'<div class="small" style="margin-top:3px;color:#b7a8ff">🥚 Чего просит: '+esc(want.t)+' ('+want.cur+'/'+want.need+')</div>':'')+(hg?'<div class="small" style="margin-top:3px;color:#ffb3c8">🥚 Тускнеет: '+idleD+' дн. без практик — накорми его, и свечение вернётся</div>':'<div class="small" style="margin-top:3px;color:#3fd6a8">🥚 Сыт: +2 XP к каждой практике</div>')+'</span>'+ic('fwd',16)+'</button></section>';
+}
+function nextUnlocksHTML(){
+ try{
+  const items=[];
+  const st=cocStage();
+  if(st<5&&COCST[st+1])items.push({ic:'🥚',t:'Кокон · '+COCST[st+1].n,d:COCST[st+1].d});
+  PRACS.forEach(p=>{const bo=BOSSES[p.id];if(bo&&bossUnlocked(p.id)&&!(((S.bosses||{})[p.id]||{}).w))items.push({ic:'⚔',t:'Босс «'+bo.n+'»',d:'Победи его в практике «'+p.n+'» — и кокон ускорится'});
+  else if(bo&&!bossUnlocked(p.id))items.push({ic:'🔒',t:'Босс «'+bo.n+'»',d:'Пройди посвящение «'+p.n+'», чтобы он появился'});
+  });
+  PRACS.forEach(p=>{try{const q=plNext(p.id),pm=PLMETA[p.id];if(q&&q.nxt&&q.l<2)items.push({ic:'✦',t:'Способность «'+esc(pm.names[q.l]||'')+'»',d:'Ещё '+(q.nxt-q.c)+' практик «'+p.n+'»'});}catch(e){}});
+  if(!items.length)return '';
+  return '<section class="card" style="margin-top:14px"><div class="sec" style="padding-top:0"><h2 style="font-size:16px">🔓 Что откроется дальше</h2></div>'+
+   items.slice(0,4).map(it=>'<div class="row" style="margin-top:9px;gap:8px;align-items:flex-start"><span aria-hidden="true" style="flex:none">'+it.ic+'</span><div style="flex:1"><b style="font-size:13px">'+esc(it.t)+'</b><div class="small dim" style="margin-top:2px">'+esc(it.d)+'</div></div><span class="chip" style="flex:none;font-size:10px">впереди</span></div>').join('')+
+   '<div class="small mut" style="margin-top:9px;border-top:1px solid var(--line);padding-top:7px">Всё открывается само — просто практикуй. Кокон, боссы и способности растут от твоих действий.</div></section>';
+ }catch(e){return '';}
 }
 function cocModal(){
   const c=S.coc;const st=cocStage();const pl=cocPulse();
@@ -1750,6 +1766,7 @@ VIEWS['practice:power']={html(){
   const sum=pracSumLvl(),rank=guardRank(sum),nx=guardNext(sum);
   return '<div class="view stagger">'+backBtn('На главную')+
   '<section class="hero"><div class="hi">✦ Сила практик</div><div class="date">практика делает практику глубже: уровни, способности, эволюция духа</div></section>'+
+  nextUnlocksHTML()+
   '<section class="card" style="margin-top:14px"><div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><div aria-hidden="true">'+guardianSVG(sum)+'</div><div style="flex:1;min-width:200px"><h3 style="font-family:var(--disp);font-size:19px">'+esc((S.guardName?S.guardName+' · ':'')+rank.n)+'</h3><div class="small mut" style="margin-top:3px">'+esc(rank.d)+'</div>'+(nx?'<div class="small" style="margin-top:8px;color:var(--gold)">Следующая эволюция — «'+esc(nx.n)+'»: ещё '+nx.need+' ур. практик суммарно</div>':'<div class="small" style="margin-top:8px;color:var(--gold)">Максимальная эволюция ✦</div>')+'<div class="small dim" style="margin-top:4px">Уровень духа = сумма уровней практик ('+sum+'/25). Прокачанная практика усложняется умно: механика становится глубже, а тебе — понятнее и легче.</div></div></div></section>'+
   PRACS.map(p=>{const q=plNext(p.id),pm=PLMETA[p.id];
     return '<section class="card" style="margin-top:12px"><div class="row" style="justify-content:space-between;align-items:center;gap:8px"><b style="font-size:14.5px">'+ic(p.icon,16)+' '+esc(pm.n)+'</b><span class="chip" style="border-color:rgba(255,200,87,.45);color:var(--gold)">Ур. '+q.l+(q.l>1?' · '+esc(pm.names[q.l-1]):'')+'</span></div>'+
@@ -2395,7 +2412,7 @@ VIEWS['practice:done']={html(param){
 },bind(param,scope){
   scope.querySelectorAll('[data-act="xpgain"]').forEach(b=>{
     if(b._x)return;b._x=true;
-    b.addEventListener('click',()=>{awardXP(+b.dataset.n,'практика «'+(PRACMAP[param.pid]||{}).n+'»');go('practice','home',null,false);});
+    b.addEventListener('click',()=>{let bn=0;try{const cc=S.coc;if(cc&&cc.awake&&!cocHungry())bn=2;}catch(e){}awardXP(+b.dataset.n+bn,'практика «'+(PRACMAP[param.pid]||{}).n+'»'+(bn?' · кокон сыт +'+bn:''));go('practice','home',null,false);});
   });
 }};
 document.addEventListener('click',e=>{
