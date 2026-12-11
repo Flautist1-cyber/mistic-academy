@@ -299,6 +299,10 @@ textarea.inp{resize:vertical;min-height:70px;font-weight:500}
 .spirit.awake{border-color:rgba(255,200,87,.45);background:linear-gradient(160deg,rgba(255,200,87,.09),rgba(26,22,54,.8))}
 .spirit.awake .av{border-color:var(--gold);box-shadow:0 0 16px rgba(255,200,87,.45);animation:awakeGlow 3s ease-in-out infinite;color:var(--gold)}
 @keyframes awakeGlow{50%{box-shadow:0 0 26px rgba(255,200,87,.7)}}
+@keyframes cocsq{0%{transform:scale(1)}30%{transform:scale(1.12,.86)}60%{transform:scale(.94,1.07)}100%{transform:scale(1)}}
+.cocsq{animation:cocsq .5s ease}
+.cocspk{position:absolute;pointer-events:none;font-size:15px;animation:spkfl 1s ease forwards}
+@keyframes spkfl{from{opacity:1;transform:translateY(0) scale(1)}to{opacity:0;transform:translateY(-48px) scale(.4)}}
 .spirit.awake .nm{color:var(--gold)}
 .spirit:hover{transform:translateY(-3px)}
 .spirit .due{position:absolute;top:6px;left:7px;width:8px;height:8px;border-radius:50%;background:var(--bad);box-shadow:0 0 8px var(--bad)}
@@ -981,10 +985,11 @@ function cocoonSVG(st,o){
 }
 function cocHTML(){
   const c=S.coc||{};const st=cocStage();const pl=cocPulse();
+  let want=null;try{want=cocWant();}catch(e){}
   if(st<=0)return '<section class="card" style="margin-top:12px"><button class="cocrow" data-act="coccoc"><span aria-hidden="true" style="flex:none">'+cocoonSVG(0,{size:84,uid:'h'})+'</span><span style="flex:1;min-width:0;text-align:left"><b style="font-family:var(--disp);font-size:16px">Яйцо в тумане</b><div class="small dim" style="margin-top:4px">Муна греет яйцо. Разбуди его первой практикой — и дай ему имя.</div></span>'+ic('fwd',16)+'</button></section>';
   const nm=c.name?esc(c.name):'Безымянный кокон';
   const plLine=pl!=null?('Пульс кокона — твоя дельта: <b style="color:'+(pl>0?'#3fd6a8':pl<0?'#ff8fa0':'#ffc857')+'">'+(pl>0?'+':'')+pl+'</b> · '+esc(COCST[st].d)):'Кокон ждёт замеров: практика с оценкой «до/после» — и его пульс станет твоей реальной дельтой.';
-  return '<section class="card" style="margin-top:12px"><button class="cocrow" data-act="coccoc"><span aria-hidden="true" style="flex:none">'+cocoonSVG(st,{size:96,uid:'h'})+'</span><span style="flex:1;min-width:0;text-align:left"><span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="font-family:var(--disp);font-size:16px">'+nm+'</b><span class="chip" style="border-color:rgba(255,200,87,.4);color:var(--gold);font-size:10.5px">'+esc(COCST[st].n)+'</span></span><div class="small dim" style="margin-top:4px;line-height:1.45">'+plLine+'</div></span>'+ic('fwd',16)+'</button></section>';
+  return '<section class="card" style="margin-top:12px"><button class="cocrow" data-act="coccoc"><span aria-hidden="true" style="flex:none">'+cocoonSVG(st,{size:96,uid:'h'})+'</span><span style="flex:1;min-width:0;text-align:left"><span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="font-family:var(--disp);font-size:16px">'+nm+'</b><span class="chip" style="border-color:rgba(255,200,87,.4);color:var(--gold);font-size:10.5px">'+esc(COCST[st].n)+'</span></span><div class="small dim" style="margin-top:4px;line-height:1.45">'+plLine+'</div>'+(want&&want.need?'<div class="small" style="margin-top:3px;color:#b7a8ff">🥚 Чего просит: '+esc(want.t)+' ('+want.cur+'/'+want.need+')</div>':'')+'</span>'+ic('fwd',16)+'</button></section>';
 }
 function cocModal(){
   const c=S.coc;const st=cocStage();const pl=cocPulse();
@@ -993,12 +998,13 @@ function cocModal(){
   const hint=st<=0?'Пройди первую практику — яйцо тронется, и ты дашь кокону имя.':st===1?'Собери 3 практики — cocoon спрядёт кокон. Замеры «до/после» дадут ему пульс.':st===2?'7 практик (или серия 7 дней) — и панцирь треснет. Не спешит: линька — это рост.':st===3?'10 понятий и уровень «Мастер» — кокон откроется как Тело света.':st===4?'Уровень «Архимаг» — и кокон станет Хранителем.':'Кокон и ты — одно. Муна готовит для тебя что-то большее…';
   const plLine=pl!=null?('Пульс кокона = средняя дельта «до/после»: <b style="color:'+(pl>0?'#3fd6a8':pl<0?'#ff8fa0':'#ffc857')+'">'+(pl>0?'+':'')+pl+'</b>'+(pl<0?' — ему нужен отдых: «Я в отпуске», 40 секунд паузы.':' — кокон сыт и светится.')):'Пульса ещё нет: сделай практику с замерами до и после.';
   openModal('<div style="text-align:center;padding:4px 4px 2px">'+
-   '<div style="filter:drop-shadow(0 0 18px rgba(157,139,255,.35))">'+cocoonSVG(st,{size:104,uid:'m'})+'</div>'+
+   '<button id="cocPetBox" data-act="cocpet" aria-label="Погладить кокон" style="position:relative;background:none;border:0;padding:6px;cursor:pointer;display:inline-block"><span style="filter:drop-shadow(0 0 18px rgba(157,139,255,.35));display:block">'+cocoonSVG(st,{size:104,uid:'m'})+'</span><span class="small dim" style="display:block;margin-top:2px">нажми — погладить ✦</span></button>'+
    '<h3 id="modalTitle" style="font-family:var(--disp);font-size:20px;margin-top:6px">'+(c.name?esc(c.name):'Кокон')+' · '+esc(COCST[st].n)+'</h3>'+
    '<p class="small mut" style="margin-top:6px;line-height:1.5">'+esc(COCST[st].d)+'</p>'+
    '<div class="small" style="margin-top:8px">'+plLine+'</div>'+
    ((c.molt||0)>0?'<div class="small" style="margin-top:6px;color:#ffb3c8">🌀 Линька: '+(c.molt)+ ' — каждый пропуск стал +1 стойкостью. Кокон не умирает, он растёт через скидку панциря.</div>':'')+
    '<div class="scrollbox" style="margin-top:10px;text-align:left"><div class="st">Чем кормится</div><div style="margin-top:4px">'+feed+'</div></div>'+
+   (function(){const w=cocWant();const pct=w.need?Math.min(100,Math.round(w.cur/w.need*100)):100;return '<div class="scrollbox" style="margin-top:8px;text-align:left"><div class="st">Чего просит кокон</div><div class="small" style="margin-top:4px;line-height:1.45">'+esc(w.t)+(w.extra?' · '+esc(w.extra):'')+'</div>'+(w.need?'<div style="height:8px;border-radius:6px;background:rgba(255,255,255,.08);margin-top:6px;overflow:hidden"><div style="height:100%;width:'+pct+'%;border-radius:6px;background:linear-gradient(90deg,#9d8bff,#ffc857)"></div></div><div class="small dim" style="margin-top:3px">'+w.cur+' / '+w.need+(w.feed?' · он любит: '+esc(w.feed):'')+'</div>':'')+'<button class="btn gold block" data-act="wprac" data-id="'+w.pid+'" style="margin-top:8px">Пойти кормить кокон →</button></div>';})()+
    '<div class="scrollbox" style="margin-top:8px;text-align:left"><div class="st">Муна советует</div><div class="small mut" style="margin-top:3px">'+esc(hint)+'</div></div>'+
    (skins?'<div class="scrollbox" style="margin-top:8px;text-align:left"><div class="st">Скины кокона</div><div style="margin-top:4px">'+skins+'</div></div>':'')+
    '<button class="btn gold block" data-act="cocclose" style="margin-top:12px">Понял, Муна</button></div>',{noClose:true});
@@ -1027,6 +1033,39 @@ function cocFeed(pid,mode){
   if(mode==='vac'){k='rest';n=2;}
   if(mode==='bal'||mode==='dis'){k='energy';}
   c.feed=c.feed||{};c.feed[k]=(c.feed[k]||0)+n;save();
+}
+/* чего хочет кокон сейчас: следующий этап + какая практика его кормит */
+function cocWant(){
+  const c=S.coc||{};const st=cocStage();
+  const P=(S.stats&&S.stats.practices)||0,L=lvlOf(S.xp),K=(S.known||[]).length;
+  const feeds=c.feed||{};
+  const pickPid=()=>{const cand=['scan','gaze','hold','stage','breath'];let best=cand[0],bn=1e9;for(const p of cand){const n=feeds[FEEDMAP[p]]||0;if(n<bn){bn=n;best=p;}}return best;};
+  const pid=pickPid();const feed=FEEDN[FEEDMAP[pid]]||'';
+  if(st<=0)return {t:'Разбуди яйцо первой практикой — кокон ждёт',cur:0,need:1,pid:pid,feed:feed};
+  if(st===1)return {t:'Собери 3 практики — кокон спрядёт первый кокон',cur:P,need:3,pid:pid,feed:feed};
+  if(st===2)return {t:'7 практик (или серия 7 дней) — панцирь треснет',cur:Math.min(7,Math.max(P,S.streak>=7?7:0)),need:7,pid:pid,feed:feed};
+  if(st===3)return {t:'10 понятий и уровень «Мастер» — кокон раскроется',cur:Math.min(K,10),need:10,pid:pid,feed:feed,extra:'уровень '+L+'/3'};
+  if(st===4)return {t:'Уровень «Архимаг» — кокон станет Хранителем',cur:Math.min(L,5),need:5,pid:pid,feed:feed};
+  return {t:'Кокон и ты — одно целое. Корми практиками ради силы Хранителя',cur:0,need:0,pid:pid,feed:feed};
+}
+const PETLINES=['Мурр~ кокон светится от твоих касаний ✦','Кокон тихонько покачался — ему приятно','✦ Кокон мурчит. Ты — его источник света','Кокон прижался к ладони: «ещё…»'];
+function cocPet(){
+  const c=S.coc;if(!c)return;
+  const today=ds();
+  if(c.petAt!==today){c.petAt=today;c.petN=0;}
+  c.pet=(c.pet||0)+1;c.petN=(c.petN||0)+1;
+  let msg;
+  if(c.petN<=3){S.xp=(S.xp||0)+1;msg=PETLINES[(c.petN-1)%PETLINES.length]+' +1 XP';sfx('purr');}
+  else{msg=PETLINES[c.pet%PETLINES.length];sfx('match');}
+  save();
+  const box=$('#cocPetBox');
+  if(box){
+    const sp=document.createElement('span');sp.className='cocspk';sp.textContent=['✦','💜','✨'][c.pet%3];
+    sp.style.left=(28+Math.random()*44)+'%';sp.style.top='42%';
+    box.appendChild(sp);setTimeout(()=>{try{sp.remove();}catch(e){}},1050);
+    box.classList.remove('cocsq');void box.offsetWidth;box.classList.add('cocsq');
+  }
+  toast(msg,{icon:'moon',ms:2200});
 }
 function cocPost(){
   const c=S.coc;if(!c)return;
@@ -1166,7 +1205,8 @@ const SFX={
   breathUp:()=>tone(392,0.25,'sine',0.035),
   breathDown:()=>tone(261,0.3,'sine',0.035),
   match:()=>{tone(784,0.09,'sine',0.05);tone(1046,0.12,'sine',0.045,0.08);},
-  draw:()=>{[330,415,494,659].forEach((f,i)=>tone(f,0.12,'triangle',0.04,i*0.07));}
+  draw:()=>{[330,415,494,659].forEach((f,i)=>tone(f,0.12,'triangle',0.04,i*0.07));},
+  purr:()=>{tone(196,0.14,'sine',0.05);tone(262,0.16,'sine',0.04,0.1);tone(196,0.12,'sine',0.035,0.22);}
 };
 function sfx(n){try{if(SFX[n])SFX[n]();}catch(e){}}
 /* ============ toast ============ */
@@ -2322,11 +2362,12 @@ VIEWS['practice:done']={html(param){
   const vacLine=(param&&param.st&&param.st.segs>0)?('<div class="small" style="margin-top:8px;color:#7ce8c3;line-height:1.5">🏝 Отпуск: отрезков пройдено — '+param.st.segs+' · мысли замечены и отпущены: '+(param.st.caught||0)+(param.st.missed?' · скрылись: '+param.st.missed+' (это нормально)':' — чистая пауза ✦')+'</div>'):'';
   const dualLine=(param&&param.st&&((param.st.dualH||0)+(param.st.dualM||0))>0)?('<div class="small" style="margin-top:8px;color:#ffe9a8;line-height:1.5">🔔 Два канала: услышано '+(param.st.dualH||0)+' из '+((param.st.dualH||0)+(param.st.dualM||0))+' — восприятие кокона растёт.</div>'):'';
   const stanceLine=(param&&param.st&&param.st.stance)?('<div class="small" style="margin-top:8px;color:#e9b451;line-height:1.5">🗿 Поза силы: портал прошёл в стойке — +3 XP к награде.</div>'):'';
+  const cocLine=(function(){try{const c=S.coc;if(!c||!c.awake)return '';const k=FEEDMAP[param&&param.pid]||'rest';const w=cocWant();const stn=cocStage();return '<div class="small" style="margin-top:8px;line-height:1.5;color:#b7a8ff">🥚 '+esc(c.name||'Кокон')+' накормлен: '+esc(FEEDN[k]||k)+' +1'+(w.need?' · до «'+esc(COCST[stn].n)+'»: '+w.cur+'/'+w.need:' · кокон сыт и светится')+'</div>';}catch(e){return '';}})();
   return '<div class="view"><div class="donebox">'+
   '<div style="font-size:52px;line-height:1" aria-hidden="true">'+(d>0?'✦':d<0?'◐':'◑')+'</div>'+
   '<h2 style="font-family:var(--disp);font-size:26px;margin-top:8px">Практика «'+esc(p.n)+'» завершена</h2>'+
   '<div class="mut small" style="margin-top:4px">Замер сохранён. Энергия: до → после</div>'+
-  (param&&param.boss?('<div class="small" style="margin-top:8px;line-height:1.5;color:'+(param.bw?'#ffd76a':'#b7a8ff')+'">'+(param.bw?'⚔ Босс «'+esc(((BOSSES[param.boss]||{}).n)||'')+'» повержен — +50✦ в Казну. Кокон стал крепче ✦':'⚔ Босс «'+esc(((BOSSES[param.boss]||{}).n)||'')+'» отступил — это не наказание, а пауза. Он подождёт, а ты вернись и попробуй снова')+'</div>'):'')+statLine+ghLine+vacLine+dualLine+stanceLine+
+  (param&&param.boss?('<div class="small" style="margin-top:8px;line-height:1.5;color:'+(param.bw?'#ffd76a':'#b7a8ff')+'">'+(param.bw?'⚔ Босс «'+esc(((BOSSES[param.boss]||{}).n)||'')+'» повержен — +50✦ в Казну. Кокон стал крепче ✦':'⚔ Босс «'+esc(((BOSSES[param.boss]||{}).n)||'')+'» отступил — это не наказание, а пауза. Он подождёт, а ты вернись и попробуй снова')+'</div>'):'')+statLine+ghLine+vacLine+dualLine+stanceLine+cocLine+
   '<div class="deltabox '+cls+'">'+ic(d>0?'bolt':d<0?'wave':'target',18)+'<span>'+esc(txt)+'</span></div>'+
   (param&&param.lvl&&PLMETA[param.pid]?'<div class="card" style="margin-top:12px;border-color:rgba(255,200,87,.5);text-align:left"><b style="color:var(--gold)">✦ Уровень '+param.lvl+' · '+esc(PLMETA[param.pid].names[param.lvl-1])+'</b><div class="small mut" style="margin-top:3px">'+esc(PLMETA[param.pid].ab[param.lvl-1])+' — механика практики уже обновлена.</div></div>':'')+
   '<div class="row" style="margin-top:20px"><button class="btn gold" data-act="xpgain" data-n="'+(param.gain||10)+'">'+ic('spark',16)+'Забрать +'+(param.gain||10)+' XP</button></div>'+
@@ -3265,10 +3306,10 @@ VIEWS['deck:home']={html(){
   const gs=scope.querySelector('#grSync');if(gs)gs.addEventListener('click',()=>{sfx('tap');gs.disabled=true;gs.textContent='☁ …';groveSync().then(()=>{const g2=scope.querySelector('#grSync');if(g2){g2.disabled=false;g2.textContent='☁ Обновить';}});});
   const list=scope.querySelector('#dList');
   function status(t){
-    if(S.known.includes(t.id))return {n:'знакомый',c:'var(--ok)'};
     const c=S.srs[t.id];
+    if(c&&c.due<=Date.now())return {n:'повтор сегодня',c:'var(--warn)'};
+    if(S.known.includes(t.id))return {n:'знакомый',c:'var(--ok)'};
     if(!c)return {n:'новая',c:'var(--dim)'};
-    if(c.due<=Date.now())return {n:'повтор сегодня',c:'var(--warn)'};
     const d=Math.max(1,Math.round((c.due-Date.now())/DAY));
     return {n:'повтор через '+d+' '+plural(d,'день','дня','дней'),c:'var(--info)'};
   }
@@ -3304,7 +3345,7 @@ VIEWS['deck:home']={html(){
 }};
 /* ============ courses ============ */
 function normQuiz(l){
-  if(l.quiz)return l.quiz.map(q=>({q:q.q,opts:q.o,ok:q.a}));
+  if(l.quiz)return l.quiz.map(q=>{const o=(q.o||[]).slice();if(q.a&&!o.includes(q.a))o.push(q.a);return {q:q.q,opts:o,ok:q.a};});
   const out=[];
   ['q1','q2','q3'].forEach(k=>{if(l[k])out.push({q:l[k].q,opts:l[k].a,ok:l[k].a[l[k].c]});});
   return out;
@@ -3374,7 +3415,7 @@ VIEWS['courses:lesson']={html(){
       if(lp.qi>=normQuiz(l).length){
         lp.phase='done';
         const first=lp.miniId?!S.mini.includes(lp.miniId):!S.lessons.includes(lp.n);
-        if(lp.miniId)S.mini.push(lp.miniId);else S.lessons.push(lp.n);
+        if(lp.miniId){if(first)S.mini.push(lp.miniId);}else{if(first)S.lessons.push(lp.n);}
         save();
         awardXP(lp.miniId?(first?10:2):(first?15:2),first?'Посвящение пройдено':'Посвящение повторено');
       }
@@ -3723,6 +3764,7 @@ document.addEventListener('click',e=>{
   if(a==='trek'){buyTrek(b.dataset.id);return;}
   if(a==='weekshare'){sfx('tap');weekShare();return;}
   if(a==='coccoc'){cocModal();return;}
+  if(a==='cocpet'){cocPet();return;}
   if(a==='cocclose'){closeModal();return;}
   if(a==='cocskin'){S.coc.skin=+b.dataset.id;save();sfx('tap');closeModal();render();return;}
   if(a==='cocren'){openModal('<div class="mhead"><span class="mic">✨</span><div><h3 id="modalTitle">Имя кокона</h3><p>имя держит намерение — новое имя тоже слышит кокон</p></div></div><input id="cocRenIn" maxlength="20" placeholder="новое имя…" style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:rgba(20,16,44,.8);color:var(--ink);font-size:15px"><button class="btn gold block" id="cocRenOk" style="margin-top:10px">Переименовать ✦</button>',{onOpen(md){const inp=md.querySelector('#cocRenIn');if(inp){inp.value=S.coc.name||'';setTimeout(()=>inp.focus(),150);}md.querySelector('#cocRenOk').addEventListener('click',()=>{const v=(inp.value||'').trim().slice(0,20);if(!v)return;S.coc.name=v;save();closeModal();sfx('ach');toast('Кокон принял новое имя: «'+v+'» ✦',{icon:'moon'});render();});}});return;}
