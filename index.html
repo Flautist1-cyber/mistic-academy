@@ -2887,40 +2887,90 @@ VIEWS['games:home']={html(){
   const known=S.known.length;
   const TAGN={memory:'память',logic:'логика',reaction:'реакция',knowledge:'знание',exploration:'исследование',mixed:'микс'};
   const G=[
-   {sub:'echo',ic:'spirit',c:'#b7a8ff',n:'Эхо духов',d:'Запомни последовательность духов и повтори — новая игра',tag:'reaction',best:(S.echoBest||0)},
-   {sub:'spirits',ic:'users',c:'#ffc857',n:'Духи понятий',d:'Карточки: пойми понятия и духи, которых боишься',tag:'memory'},
-   {sub:'trainer',ic:'cards',c:'#3ce8b0',n:'Святилище',d:'Руны памяти, испытания и нити судеб',tag:'mixed'},
-   {sub:'match',ic:'link',c:'#ffc857',n:'Нити судеб',d:'Соедини пары понятий — логика и память',tag:'logic'},
-   {sub:'flash',ic:'bolt',c:'#4cc9f0',n:'Ритуал памяти',d:'Быстрые карточки за одну минуту',tag:'memory'},
-   {sub:'test',ic:'grad',c:'#ff5da2',n:'Испытание знания',d:'Проверь, что знаешь понятия твёрдо',tag:'knowledge'},
-   {sub:'universe',ic:'globe',c:'#ff5da2',n:'Мультивселенная',d:'4 мира, мосты и созвездия',tag:'exploration'}
+   {sub:'svyazi',ic:'link',c:'#4ade80',n:'Связи дня',d:'Собери 4 семьи по 3 понятия. Новая головоломка каждый день',tag:'logic',rec:S.svyaziStreak?('серия '+S.svyaziStreak+' дн.'):''},
+   {sub:'echo',ic:'spirit',c:'#b7a8ff',n:'Эхо духов',d:'Запомни последовательность духов и повтори',tag:'reaction',rec:S.echoBest?('рекорд '+S.echoBest):''},
+   {sub:'spirits',ic:'users',c:'#ffc857',n:'Духи понятий',d:'Карточки: пойми понятия и духи, которых боишься',tag:'memory',rec:''},
+   {sub:'trainer',ic:'cards',c:'#3ce8b0',n:'Святилище',d:'Руны памяти, испытания и нити судеб',tag:'mixed',rec:''},
+   {sub:'match',ic:'link',c:'#ffc857',n:'Нити судеб',d:'Соедини пары понятий — логика и память',tag:'logic',rec:''},
+   {sub:'flash',ic:'bolt',c:'#4cc9f0',n:'Ритуал памяти',d:'Быстрые карточки за одну минуту',tag:'memory',rec:''},
+   {sub:'test',ic:'grad',c:'#ff5da2',n:'Испытание знания',d:'Проверь, что знаешь понятия твёрдо',tag:'knowledge',rec:''},
+   {sub:'universe',ic:'globe',c:'#ff5da2',n:'Мультивселенная',d:'4 мира, мосты и созвездия',tag:'exploration',rec:''}
   ];
+  const dayDone=(S.svyaziLast&&Math.floor((Date.now()-S.svyaziLast)/864e5)===0);
   return '<div class="view stagger">'+
-  '<section class="hero"><div class="hi">Игры и миры</div><div class="date">понятия, которых боишься — станут союзниками · '+known+'/'+TERMS.length+' знакомых</div></section>'+
-  '<section class="sec" style="padding-top:16px"><h2>Игры</h2><small>выбери по настроению: память, логика, реакция</small></section>'+
-  G.map(g=>'<button class="lessonrow" data-act="sub" data-sub="'+g.sub+'" aria-label="'+esc(g.n)+', '+esc(TAGN[g.tag]||g.tag)+'"><span class="ln" aria-hidden="true" style="color:'+g.c+'">'+ic(g.ic,20)+'</span><span style="flex:1;text-align:left"><b style="font-size:15px">'+esc(g.n)+'</b><br><small style="color:var(--mut)">'+esc(g.d)+'</small></span><span class="chip" style="flex:none;font-size:10px">'+esc(TAGN[g.tag]||g.tag)+(g.best?' · рекорд '+g.best:'')+'</span>'+ic('fwd',14)+'</button>').join('')+
-  '<div class="small dim" style="margin-top:12px">XP начисляется за качество повторений и серию дней — не за клики. Игры кормят кокон и реликвии.</div>'+
+  '<section class="hero"><div class="hi">Игровая зала</div><div class="date">понятия, которых боишься — станут союзниками · '+known+'/'+TERMS.length+' знакомых</div></section>'+
+  '<section class="card" style="margin-top:14px;border:1px solid #4ade8055;background:linear-gradient(135deg,#12241c,#1b1740)">'+
+   '<div class="row" style="justify-content:space-between"><b style="font-size:16px">🧩 Игра дня — Связи</b><span class="chip" style="border-color:#4ade80;color:#4ade80">новая каждый день</span></div>'+
+   '<div class="small mut" style="margin-top:6px;line-height:1.45">12 понятий скрыты за 4 «семьями». Собери их — и узнаешь, как понятия связаны в жизни. Ошибёшься 4 раза — семьи откроются сами.</div>'+
+   '<div class="row" style="margin-top:10px"><button class="btn gold" data-act="sub" data-sub="svyazi">'+ic('bolt',16)+(dayDone?'Сыграть ещё раз':'Играть сегодня')+'</button>'+(S.svyaziStreak?'<span class="small" style="color:#4ade80">🔥 серия '+S.svyaziStreak+' дн.</span>':'')+'</div>'+
+  '</section>'+
+  '<section class="sec" style="padding-top:16px"><h2>Все игры</h2><small>выбери по настроению — каждая займёт 1–3 минуты</small></section>'+
+  G.map(g=>'<button class="lessonrow" data-act="sub" data-sub="'+g.sub+'" aria-label="'+esc(g.n)+', '+esc(TAGN[g.tag]||g.tag)+'"><span class="ln" aria-hidden="true" style="color:'+g.c+'">'+ic(g.ic,20)+'</span><span style="flex:1;text-align:left"><b style="font-size:15px">'+esc(g.n)+'</b><br><small style="color:var(--mut)">'+esc(g.d)+'</small></span>'+(g.rec?'<span class="chip" style="flex:none;font-size:10px">'+esc(g.rec)+'</span>':'')+'<span class="chip" style="flex:none;font-size:10px;opacity:.7">'+esc(TAGN[g.tag]||g.tag)+'</span>'+ic('fwd',14)+'</button>').join('')+
+  '<div class="small dim" style="margin-top:12px">XP — за качество, а не за клики. Игры кормят кокон и реликвии.</div>'+
+  '</div>';
+}};
+/* ============ games:svyazi — Связи дня (Connections-style, daily seed) ============ */
+const SV_CATS=['Осознанность','Состояния','Привычки','И Цзин'];
+const SV_COL=['#4cc9f0','#ffc857','#3ce8b0','#ff5da2'];
+const SV={tiles:[],sel:[],mist:0,rev:[false,false,false,false],done:false,seed:0,winXp:0,winStreak:0};
+function svSeed(){const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();}
+function svRng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function svBuild(force){
+  const seed=svSeed();
+  if(!force&&SV.tiles.length===12&&SV.seed===seed)return;
+  const rnd=svRng(seed);
+  let tiles=[];SV_CATS.forEach((c,gi)=>{TERMS.filter(t=>t.cat===c).forEach(t=>tiles.push({t,gi}));});
+  for(let i=tiles.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));const tmp=tiles[i];tiles[i]=tiles[j];tiles[j]=tmp;}
+  SV.tiles=tiles;SV.sel=[];SV.mist=0;SV.rev=[false,false,false,false];SV.done=false;SV.seed=seed;SV.winXp=0;SV.winStreak=S.svyaziStreak||0;
+}
+function svResult(){
+  const won=SV.rev.every(Boolean);
+  if(won){
+    const pr=(typeof todayPracs==='function'&&todayPracs()[0])?todayPracs()[0]:null;
+    return '<section class="card" style="margin-top:14px;border:1px solid #4ade8066"><b style="color:#4ade80">✨ Семьи собраны!</b>'+
+    '<div class="small mut" style="margin-top:6px">+'+SV.winXp+' XP · серия '+SV.winStreak+' дн. · ошибок: '+(4-SV.mist===4?'нет':(4-SV.mist))+'</div>'+
+    (pr?'<div class="small" style="margin-top:8px">Сегодняшняя практика: <b>'+esc(pr.n||pr.title||'Дыхание 4-7-8')+'</b> — игры закрепляют то, что практика делает в жизни.</div><div class="row" style="margin-top:8px"><button class="btn vio sm" data-act="gopractice">'+ic('spark',14)+'К практике</button></div>':'')+
+    '<div class="row" style="margin-top:10px"><button class="btn ghost sm" data-act="svnew">Заново (без XP)</button><button class="btn gold sm" data-act="back">К играм</button></div></section>';
+  }
+  return '<section class="card" style="margin-top:14px;border:1px solid #ff5d7a55"><b style="color:#ff5d7a">💔 Сердца кончились</b>'+
+  '<div class="small mut" style="margin-top:6px">Вот семьи дня:</div>'+
+  SV_CATS.map((c,gi)=>'<div class="small" style="margin-top:6px"><b style="color:'+SV_COL[gi]+'">'+esc(c)+'</b>: '+TERMS.filter(t=>t.cat===c).map(t=>esc(t.term)).join(', ')+'</div>').join('')+
+  '<div class="row" style="margin-top:10px"><button class="btn gold sm" data-act="svnew">Заново</button><button class="btn ghost sm" data-act="back">К играм</button></div></section>';
+}
+VIEWS['games:svyazi']={html(){
+  svBuild(false);
+  const solved=SV.rev.filter(Boolean).length;
+  return '<div class="view stagger">'+backBtn('К играм')+
+  '<section class="hero"><div class="hi">🧩 Связи дня</div><div class="date">'+new Date().toLocaleDateString('ru-RU')+' · серия '+(S.svyaziStreak||0)+' дн. · собери 4 семьи по 3 понятия</div></section>'+
+  '<div class="row" style="justify-content:space-between;margin-top:10px"><span class="chip" style="border-color:#ff5d7a;color:#ff5d7a">'+(4-SV.mist)+' ♥</span><span class="small mut">семей собрано: '+solved+'/4</span></div>'+
+  '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px">'+
+  SV.tiles.map((x,i)=>{const rev=SV.rev[x.gi];const sel=SV.sel.indexOf(i)>=0;
+    return '<button class="svTile" data-act="svpick" data-i="'+i+'" style="padding:12px 8px;border-radius:14px;border:2px solid '+(rev?SV_COL[x.gi]:(sel?'#ffc857':'var(--line2)'))+';background:'+(rev?SV_COL[x.gi]+'22':(sel?'#ffc85718':'#1b1740'))+';color:var(--ink);font-size:13px;cursor:'+(rev?'default':'pointer')+';text-align:left"><b>'+esc(x.t.term)+'</b><br><small style="color:var(--mut);font-size:11px">'+esc(x.t.sub)+'</small></button>';}).join('')+
+  '</div>'+
+  (SV.done?svResult():'<div class="row" style="margin-top:12px"><button class="btn gold" data-act="svlink" '+(SV.sel.length===3?'':'disabled')+'>Связать ('+SV.sel.length+'/3)</button><button class="btn ghost sm" data-act="svclear">Сброс выбора</button></div>'+
+  '<div class="small dim" style="margin-top:8px">Выбери 3 понятия одной семьи и нажми «Связать». Ошибка — минус сердце. 4 сердца = 4 семьи.</div>')+
   '</div>';
 }};
 /* ============ games:echo — Эхо духов (новая игра: последовательности) ============ */
 const EGC={breath:'#4cc9f0',gaze:'#c9a7ff',hold:'#ffc857',scan:'#4ade80',stage:'#ff5da2'};
 const EG={seq:[],i:0,round:0,input:false,timers:[]};
 function egStop(){EG.timers.forEach(clearTimeout);EG.timers=[];}
+function egDim(on){($$('#screen .echoBtn')||[]).forEach(x=>{x.style.opacity=on?'.4':'1';x.style.cursor=on?'default':'pointer';});}
 function egFlash(k,ms){const b=($$('#screen .echoBtn')||[]).find(x=>x.dataset.id===k);if(!b)return;b.style.transition='transform .1s,box-shadow .1s';b.style.transform='scale(1.14)';b.style.boxShadow='0 0 20px '+EGC[k];EG.timers.push(setTimeout(()=>{b.style.transform='';b.style.boxShadow='';},ms||320));}
 function egNext(){
- egStop();EG.round++;EG.i=0;EG.input=false;
+ egStop();EG.round++;EG.i=0;EG.input=false;egDim(true);
  EG.seq.push(CONCEPT_KEYS[Math.floor(Math.random()*CONCEPT_KEYS.length)]);
  const st=$('#echoStatus');if(st)st.textContent='Раунд '+EG.round+': смотри последовательность ('+EG.seq.length+')…';
  EG.seq.forEach((kk,i)=>{EG.timers.push(setTimeout(()=>egFlash(kk,340),400+i*560));});
- EG.timers.push(setTimeout(()=>{EG.input=true;const s2=$('#echoStatus');if(s2)s2.textContent='Твоя очередь: повтори '+EG.seq.length+' духов';},400+EG.seq.length*560));
+ EG.timers.push(setTimeout(()=>{EG.input=true;egDim(false);const s2=$('#echoStatus');if(s2)s2.textContent='Твоя очередь: повтори '+EG.seq.length+' духов';},400+EG.seq.length*560));
 }
 function egOver(){
- egStop();EG.input=false;
+ egStop();EG.input=false;egDim(true);
  const r=Math.max(0,EG.round-1);const xp=Math.min(20,r*2);
  if(r>0)awardXP(xp,'Эхо духов: '+r+' раундов');
  if(r>(S.echoBest||0))S.echoBest=r;
  save();
- const st=$('#echoStatus');if(st)st.innerHTML='💔 Эхо dissipated: <b>'+r+' '+(r===1?'раунд':'раундов')+'</b> · +'+xp+' XP · рекорд: '+(S.echoBest||0);
+ const st=$('#echoStatus');const pr=(typeof todayPracs==='function'&&todayPracs()[0])?todayPracs()[0]:null;if(st)st.innerHTML='💔 Эхо рассеялось: <b>'+r+' '+(r===1?'раунд':'раундов')+'</b> · +'+xp+' XP · рекорд: '+(S.echoBest||0)+(pr?'<br><span class="small" style="color:var(--mut)">Духы советуют практику дня: <b>'+esc(pr.n||pr.title||'дыхание 4-7-8')+'</b></span>':'');
  const sb=$('#echoStart');if(sb){sb.disabled=false;}
 }
 function sm2(card,q){
@@ -3865,6 +3915,14 @@ document.addEventListener('click',e=>{
     conqtoggle:()=>{S.conqOpen=!S.conqOpen;save();sfx('tap');render();},
     echostart:()=>{egStop();EG.seq=[];EG.round=0;const sb=$('#echoStart');if(sb)sb.disabled=true;egNext();},
     echotap:()=>{if(!EG.input)return;const k=b.dataset.id;egFlash(k,220);if(k===EG.seq[EG.i]){EG.i++;if(EG.i>=EG.seq.length){EG.input=false;const st=$('#echoStatus');if(st)st.textContent='✨ Точно! Духи одобряют…';EG.timers.push(setTimeout(egNext,700));}}else{egOver();}},
+    svpick:()=>{const i=+b.dataset.i;const x=SV.tiles[i];if(!x||SV.rev[x.gi]||SV.done)return;if(SV.sel.indexOf(i)>=0){SV.sel=SV.sel.filter(v=>v!==i);}else if(SV.sel.length<3){SV.sel.push(i);}sfx('tap');render();},
+    svclear:()=>{SV.sel=[];render();},
+    svlink:()=>{if(SV.sel.length!==3||SV.done)return;const gis=[...new Set(SV.sel.map(i=>SV.tiles[i].gi))];
+      if(gis.length===1){SV.rev[gis[0]]=true;SV.sel=[];sfx('win');if(SV.rev.every(Boolean)){SV.done=true;const xp=(4-SV.mist)*5;SV.winXp=xp;const DAY=864e5;const last=S.svyaziLast||0;const diff=Math.floor((Date.now()-last)/DAY);if(last&&diff===1){S.svyaziStreak=(S.svyaziStreak||0)+1;}else if(!last||diff>1){S.svyaziStreak=1;}S.svyaziLast=Date.now();awardXP(xp,'Связи дня: семьи собраны');save();}}
+      else{SV.mist++;sfx('bad');SV.sel=[];if(SV.mist>=4){SV.done=true;SV.winXp=0;save();}}
+      render();},
+    svnew:()=>{svBuild(true);render();},
+    gopractice:()=>go('practice','home'),
     journalAnchor:()=>{const el=$('#journalSec');if(el)el.scrollIntoView({behavior:REDUCED?'auto':'smooth',block:'start'});},
     deck:()=>go('deck','home'),
     ichingGo:()=>go('practice','iching',{n:S.dayHex,q:'',rr:0,anim:true}),
