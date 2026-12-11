@@ -2638,7 +2638,7 @@ function openShareCard(h,q){
 function renderIqResult(scope,p){
   const box=scope.querySelector('#iqResult');
   const hx=HEX[p.n];
-  const GSUG=[['match','Нити судеб'],['tap','Пульс духов'],['trainer','Святилище понятий'],['universe','Мультивселенная'],['flash','Быстрые карточки'],['match','Нити судеб'],['tap','Пульс духов'],['test','Испытание знания']];
+  const GSUG=[['match','Нити судеб'],['trainer','Святилище понятий'],['universe','Мультивселенная'],['flash','Быстрые карточки'],['match','Нити судеб'],['test','Испытание знания']];
   const gsg=GSUG[hx.u]||GSUG[0];
   const lim=p.lucky?3:2;
   const left=lim-p.rr;
@@ -2890,7 +2890,6 @@ VIEWS['games:home']={html(){
   '<div class="portals">'+
   '<button class="portal" data-act="sub" data-sub="spirits" style="--pc:#ffc857"><span class="ic" aria-hidden="true">'+ic('users',26)+'</span><b>Духи понятий</b><small>'+'карточки понятий: страх, вина, гнев…'+' — 24 существа, каждое — твоё качество.</small></button>'+
   '<button class="portal" data-act="sub" data-sub="trainer" style="--pc:#3ce8b0"><span class="ic" aria-hidden="true">'+ic('cards',26)+'</span><b>Святилище</b><small>руны памяти, испытания и нити судеб — знания переходят в навык.</small></button>'+
-  '<button class="portal" data-act="tapgo" style="--pc:#ff9d3f"><span class="ic" aria-hidden="true">'+ic('bolt',26)+'</span><b>Тап-игра «Пульс духов»</b><small>30 секунд: тапай по духам, лови комбо — внимание становится быстрее и чётче.</small></button>'+
   '<button class="portal" data-act="sub" data-sub="universe" style="--pc:#ff5da2"><span class="ic" aria-hidden="true">'+ic('globe',26)+'</span><b>Мультивселенная</b><small>4 мира, мосты и созвездия — твоя внутренняя карта.</small></button>'+
   '</div>'+
   '<section class="card" style="margin-top:16px"><div class="sec" style="padding-top:0"><h2 style="font-size:18px">Быстрый вход</h2></div>'+
@@ -3837,7 +3836,6 @@ document.addEventListener('click',e=>{
     practiceHome:()=>go('practice','home'),
     trhome:()=>go('games','trainer'),
     powgo:()=>go('practice','power'),
-    tapgo:()=>go('games','tap'),
     wprac:()=>{closeModal();go('practice','run',b.dataset.id);},
     coursesHome:()=>go('courses','home'),
     practicePortals:()=>{closeModal();go('practice','portals');},
