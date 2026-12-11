@@ -1695,14 +1695,14 @@ VIEWS['practice:home']={html(){
   const done=t.length>=3;
   return '<div class="view stagger">'+
   '<section class="hero"><div class="hi">'+ic('moon',22)+' Привет. Ты здесь — уже практика.</div><div class="date">'+new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'})+'</div></section>'+
-  conqHTML()+abHTML()+'<section class="card" style="margin-top:16px"><div class="ritual">'+
+  abHTML()+'<section class="card" style="margin-top:16px"><div class="ritual">'+
     '<div class="ring"><svg width="86" height="86" viewBox="0 0 86 86"><circle cx="43" cy="43" r="37" fill="none" stroke="rgba(139,123,255,.2)" stroke-width="7"/><circle cx="43" cy="43" r="37" fill="none" stroke="url(#ringgrad)" stroke-width="7" stroke-linecap="round" stroke-dasharray="'+(2*Math.PI*37).toFixed(1)+'" stroke-dashoffset="'+(2*Math.PI*37*(1-Math.min(t.length,3)/3)).toFixed(1)+'" transform="rotate(-90 43 43)"/><defs><linearGradient id="ringgrad"><stop offset="0" stop-color="#6d5df6"/><stop offset="1" stop-color="#ffc857"/></linearGradient></defs></svg><div class="n">'+Math.min(t.length,3)+'/3</div></div>'+
     '<div style="flex:1"><h3>'+(done?'Ритуал дня выполнен ✦':'Сегодняшний ритуал')+'</h3><div class="small mut">'+(done?'Серия защищена. Завтра — новый день.':'Три любые практики: дыхание, взгляд, полка, скан или портал. Занимает 2–4 минуты каждая.')+'</div>'+
     '<div class="pr4" role="group" aria-label="Быстрый вход в практики">'+PRACS.map(p=>{
       const isDone=t.includes(p.id);
       return '<button data-act="prgo" data-id="'+p.id+'" aria-label="'+esc(p.n)+', '+esc(p.time)+'"><span class="em">'+ic(p.icon,24)+'</span><span class="nm">'+esc(p.n)+'</span>'+(isDone?'<span class="check">'+ic('check',13)+'</span>':'')+'</button>';
     }).join('')+'</div></div></div></section>'+
-  cocHTML()+
+  cocHTML()+conqHTML()+
   '<section class="card" style="margin-top:12px"><div class="row" style="justify-content:space-between;align-items:center;gap:10px"><div><b style="font-size:14px">✦ Сила практик</b><div class="small dim">уровни, способности и эволюция духа-хранителя</div></div><button class="btn gold" data-act="powgo">'+ic('spark',15)+'Открыть</button></div></section>'+
   nextStepHTML()+
   goalsHTML()+
@@ -1826,14 +1826,19 @@ function conqAward(pid){
  return{n:c.n,got:got+1,full:false};
 }
 function conqHTML(){
- try{return '<section class="card" style="margin-top:14px"><div class="sec" style="padding-top:0"><h2 style="font-size:18px">🔎 Детектив понятий</h2></div>'+
-  CONCEPT_KEYS.map(k=>{
+ try{
+  const full=CONCEPT_KEYS.filter(k=>conqGot(k)>=3).length;
+  const open=!!S.conqOpen;
+  const mini=CONCEPT_KEYS.map(k=>{const got=conqGot(k);return '<span title="'+esc(CONCEPTS[k].n)+'" style="letter-spacing:1px;font-size:10px;color:'+(got>=3?'var(--gold)':'rgba(255,255,255,.35)')+'">'+[0,1,2].map(i=>i<got?'●':'○').join('')+'</span>';}).join('');
+  const rows=CONCEPT_KEYS.map(k=>{
    const c=CONCEPTS[k],got=conqGot(k);
    const dots=[0,1,2].map(i=>'<span style="color:'+(i<got?'var(--gold)':'rgba(255,255,255,.18)')+'">●</span>').join('');
    const pn=((typeof PRACS!=='undefined'&&PRACS.find(p=>p.id===k))||{}).n||k;
    return '<div style="display:flex;align-items:flex-start;gap:10px;margin-top:10px"><div style="flex:1"><b style="font-size:14px">'+c.n+'</b> <span style="letter-spacing:3px;font-size:11px">'+dots+'</span>'+(got>=3?'<div class="small dim" style="margin-top:2px">'+c.fr[2]+'</div>':'<div class="small mut" style="margin-top:2px">ещё '+(3-got)+' фрагм. · практики «'+pn+'»</div>')+'</div></div>';
-  }).join('')+
-  '<div class="small mut" style="margin-top:10px;border-top:1px solid var(--line);padding-top:8px">3 практики любой темы дарят её понятие целиком: собранное = +10✦ и строка озарения навсегда.</div></section>';}catch(e){return '';}
+  }).join('');
+  const body='<div style="margin-top:6px">'+rows+'<div class="small mut" style="margin-top:10px;border-top:1px solid var(--line);padding-top:8px">3 практики любой темы дарят её понятие целиком: собранное = +10✦ и строка озарения навсегда.</div></div>';
+  return '<section class="card" style="margin-top:12px;padding:11px 14px"><button data-act="conqtoggle" aria-expanded="'+(open?'true':'false')+'" style="display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;color:var(--ink);font:inherit;cursor:pointer;text-align:left;padding:0"><b style="font-size:14px;flex:none">🔎 Детектив понятий</b><span style="flex:1;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;align-items:center">'+mini+'</span><span class="chip" style="flex:none;font-size:10.5px">'+full+'/5</span><span style="color:var(--dim);flex:none;font-size:12px" aria-hidden="true">'+(open?'▴':'▾')+'</span></button>'+(open?body:'')+'</section>';
+ }catch(e){return '';}
 }
 /* A/B эксперименты: какая техника дыхания лучше КОРМИТ именно этого пользователя — сравнение дельт замеров */
 const ABMODES={classic:'classic',bal:'bal',dis:'dis',vac:'vac'};
@@ -3663,10 +3668,10 @@ function openResetModal(){
 }
 /* ============ onboarding ============ */
 const OB=[
-{i:'moon',t:'Добро пожаловать в Академию',x:'Здесь состояния тренируются как мышцы: практики, И Цзин, понятия-духи и гримуар. Никакой мистики без смысла — каждое слово расшифровано простым языком.'},
-{i:'cards',t:'XP — за качество, не за клики',x:'Основной опыт дают повторения рун памяти и серия дней. Серия живёт даже с одним пропуском: раз в 7 дней срабатывает заморозка ❄.'},
-{i:'yin',t:'И Цзин — ритуал рефлексии',x:'Задай вопрос (минимум 3 символа), получи гексаграмму направления. Переспросить можно максимум 2 раза — ответ важнее «красивого».'},
-{i:'spirit',t:'Сова Муна — твой наставник',x:'Разовый бонус за знакомство: +5 XP. Дальше Муна живёт в углу экрана и подбадривает: подсказки, подарки и мягкий стыд, если пропал. Тапни по совe в любой момент — она всегда рядом.'}
+{i:'moon',t:'Академия состояний — одна идея',x:'Состояния тренируются как мышцы: практика 2–4 минуты → замер «до/после» → ты видишь реальную динамику, а не галочки. Каждое понятие расшифровано простым языком — мистики без смысла тут нет.'},
+{i:'cards',t:'XP — за качество, не за клики',x:'Опыт дают повторения рун и серия дней. Серия живёт даже с пропуском: раз в 7 дней срабатывает заморозка ❄.'},
+{i:'yin',t:'И Цзин — ритуал рефлексии',x:'Вопрос → гексаграмма направления. Переспросить можно 2 раза — ответ важнее «красивого».'},
+{i:'spirit',t:'Сова Муна — твой наставник',x:'За встречу даст +5 XP и будет рядом: подсказки, подарки, мягкий стыд, если пропал. Тапни по совe в любой момент.'}
 ];
 let obIdx=0;
 function renderOb(){
@@ -3773,6 +3778,7 @@ document.addEventListener('click',e=>{
     sub:()=>go(ui.tab,b.dataset.sub),
     sub2:()=>go(b.dataset.tab2,b.dataset.sub2),
     hexes:()=>go('practice','hexes'),
+    conqtoggle:()=>{S.conqOpen=!S.conqOpen;save();sfx('tap');render();},
     journalAnchor:()=>{const el=$('#journalSec');if(el)el.scrollIntoView({behavior:REDUCED?'auto':'smooth',block:'start'});},
     deck:()=>go('deck','home'),
     ichingGo:()=>go('practice','iching',{n:S.dayHex,q:'',rr:0,anim:true}),
