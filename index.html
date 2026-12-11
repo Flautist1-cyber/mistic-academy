@@ -2885,21 +2885,44 @@ const LESSONS=[
 /* ============ games: hub ============ */
 VIEWS['games:home']={html(){
   const known=S.known.length;
+  const TAGN={memory:'память',logic:'логика',reaction:'реакция',knowledge:'знание',exploration:'исследование',mixed:'микс'};
+  const G=[
+   {sub:'echo',ic:'spirit',c:'#b7a8ff',n:'Эхо духов',d:'Запомни последовательность духов и повтори — новая игра',tag:'reaction',best:(S.echoBest||0)},
+   {sub:'spirits',ic:'users',c:'#ffc857',n:'Духи понятий',d:'Карточки: пойми понятия и духи, которых боишься',tag:'memory'},
+   {sub:'trainer',ic:'cards',c:'#3ce8b0',n:'Святилище',d:'Руны памяти, испытания и нити судеб',tag:'mixed'},
+   {sub:'match',ic:'link',c:'#ffc857',n:'Нити судеб',d:'Соедини пары понятий — логика и память',tag:'logic'},
+   {sub:'flash',ic:'bolt',c:'#4cc9f0',n:'Ритуал памяти',d:'Быстрые карточки за одну минуту',tag:'memory'},
+   {sub:'test',ic:'grad',c:'#ff5da2',n:'Испытание знания',d:'Проверь, что знаешь понятия твёрдо',tag:'knowledge'},
+   {sub:'universe',ic:'globe',c:'#ff5da2',n:'Мультивселенная',d:'4 мира, мосты и созвездия',tag:'exploration'}
+  ];
   return '<div class="view stagger">'+
   '<section class="hero"><div class="hi">Игры и миры</div><div class="date">понятия, которых боишься — станут союзниками · '+known+'/'+TERMS.length+' знакомых</div></section>'+
-  '<div class="portals">'+
-  '<button class="portal" data-act="sub" data-sub="spirits" style="--pc:#ffc857"><span class="ic" aria-hidden="true">'+ic('users',26)+'</span><b>Духи понятий</b><small>'+'карточки понятий: страх, вина, гнев…'+' — 24 существа, каждое — твоё качество.</small></button>'+
-  '<button class="portal" data-act="sub" data-sub="trainer" style="--pc:#3ce8b0"><span class="ic" aria-hidden="true">'+ic('cards',26)+'</span><b>Святилище</b><small>руны памяти, испытания и нити судеб — знания переходят в навык.</small></button>'+
-  '<button class="portal" data-act="sub" data-sub="universe" style="--pc:#ff5da2"><span class="ic" aria-hidden="true">'+ic('globe',26)+'</span><b>Мультивселенная</b><small>4 мира, мосты и созвездия — твоя внутренняя карта.</small></button>'+
-  '</div>'+
-  '<section class="card" style="margin-top:16px"><div class="sec" style="padding-top:0"><h2 style="font-size:18px">Быстрый вход</h2></div>'+
-  '<div class="row">'+
-  '<button class="btn gold" data-act="startflash">'+ic('bolt',18)+'Ритуал памяти</button>'+
-  '<button class="btn ghost" data-act="sub" data-sub="match">'+ic('link',16)+'Нити судеб</button><button class="btn ghost" data-act="deck">'+ic('book',16)+'Коллекция: '+Object.keys(S.hexes).length+'/64</button></div>'+
-  '<div class="small dim" style="margin-top:9px">XP начисляется за качество повторений и серию дней — не за клики.</div></section>'+
+  '<section class="sec" style="padding-top:16px"><h2>Игры</h2><small>выбери по настроению: память, логика, реакция</small></section>'+
+  G.map(g=>'<button class="lessonrow" data-act="sub" data-sub="'+g.sub+'" aria-label="'+esc(g.n)+', '+esc(TAGN[g.tag]||g.tag)+'"><span class="ln" aria-hidden="true" style="color:'+g.c+'">'+ic(g.ic,20)+'</span><span style="flex:1;text-align:left"><b style="font-size:15px">'+esc(g.n)+'</b><br><small style="color:var(--mut)">'+esc(g.d)+'</small></span><span class="chip" style="flex:none;font-size:10px">'+esc(TAGN[g.tag]||g.tag)+(g.best?' · рекорд '+g.best:'')+'</span>'+ic('fwd',14)+'</button>').join('')+
+  '<div class="small dim" style="margin-top:12px">XP начисляется за качество повторений и серию дней — не за клики. Игры кормят кокон и реликвии.</div>'+
   '</div>';
-},bind(){}};
-/* ============ SRS ============ */
+}};
+/* ============ games:echo — Эхо духов (новая игра: последовательности) ============ */
+const EGC={breath:'#4cc9f0',gaze:'#c9a7ff',hold:'#ffc857',scan:'#4ade80',stage:'#ff5da2'};
+const EG={seq:[],i:0,round:0,input:false,timers:[]};
+function egStop(){EG.timers.forEach(clearTimeout);EG.timers=[];}
+function egFlash(k,ms){const b=($$('#screen .echoBtn')||[]).find(x=>x.dataset.id===k);if(!b)return;b.style.transition='transform .1s,box-shadow .1s';b.style.transform='scale(1.14)';b.style.boxShadow='0 0 20px '+EGC[k];EG.timers.push(setTimeout(()=>{b.style.transform='';b.style.boxShadow='';},ms||320));}
+function egNext(){
+ egStop();EG.round++;EG.i=0;EG.input=false;
+ EG.seq.push(CONCEPT_KEYS[Math.floor(Math.random()*CONCEPT_KEYS.length)]);
+ const st=$('#echoStatus');if(st)st.textContent='Раунд '+EG.round+': смотри последовательность ('+EG.seq.length+')…';
+ EG.seq.forEach((kk,i)=>{EG.timers.push(setTimeout(()=>egFlash(kk,340),400+i*560));});
+ EG.timers.push(setTimeout(()=>{EG.input=true;const s2=$('#echoStatus');if(s2)s2.textContent='Твоя очередь: повтори '+EG.seq.length+' духов';},400+EG.seq.length*560));
+}
+function egOver(){
+ egStop();EG.input=false;
+ const r=Math.max(0,EG.round-1);const xp=Math.min(20,r*2);
+ if(r>0)awardXP(xp,'Эхо духов: '+r+' раундов');
+ if(r>(S.echoBest||0))S.echoBest=r;
+ save();
+ const st=$('#echoStatus');if(st)st.innerHTML='💔 Эхо dissipated: <b>'+r+' '+(r===1?'раунд':'раундов')+'</b> · +'+xp+' XP · рекорд: '+(S.echoBest||0);
+ const sb=$('#echoStart');if(sb){sb.disabled=false;}
+}
 function sm2(card,q){
   if(q===0){card.reps=0;card.iv=0;card.ease=Math.max(1.3,(card.ease||2.5)-.2);card.due=Date.now()+10*60*1000;return;}
   card.reps=(card.reps||0)+1;
@@ -2921,6 +2944,17 @@ function buildSession(free){
 function previewIv(id,q){const c=Object.assign({},S.srs[id]||{reps:0,iv:0,ease:2.5});sm2(c,q);
   if(c.iv===0)return 'через 10 мин';if(c.iv===1)return 'завтра';return 'через '+c.iv+' дн';}
 /* ============ spirits ============ */
+VIEWS['games:echo']={html(){
+ return '<div class="view stagger">'+backBtn('К играм')+
+ '<section class="hero"><div class="hi">👻 Эхо духов</div><div class="date">запомни последовательность духов и повтори · рекорд: '+(S.echoBest||0)+' раундов</div></section>'+
+ '<section class="card" style="margin-top:12px;text-align:center">'+
+ '<div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:10px" id="echoArea">'+
+ CONCEPT_KEYS.map(k=>'<button class="echoBtn" data-act="echotap" data-id="'+k+'" aria-label="Дух: '+esc(CONCEPTS[k].n)+'" style="width:74px;height:74px;border-radius:22px;border:2px solid var(--line2);background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.22),transparent 60%),#221c4a;color:'+EGC[k]+';cursor:pointer">'+ic('spirit',28)+'</button>').join('')+
+ '</div>'+
+ '<div id="echoStatus" class="small mut" style="margin-top:14px;line-height:1.5">Духи вспыхнут по очереди — запомни и повтори. Каждый раунд — на одного духа больше.</div>'+
+ '<div class="row" style="justify-content:center;margin-top:12px"><button class="btn gold" id="echoStart" data-act="echostart">Начать</button></div>'+
+ '<div class="small dim" style="margin-top:10px">XP за раунды: 2×раунд (до 20). Рекорд сохраняется — бей себя, а не других.</div></section></div>';
+}};
 VIEWS['games:spirits']={html(){
   const cats=['все'].concat(CATS2);
   return '<div class="view">'+backBtn('Игры')+
@@ -3829,6 +3863,8 @@ document.addEventListener('click',e=>{
     sub2:()=>go(b.dataset.tab2,b.dataset.sub2),
     hexes:()=>go('practice','hexes'),
     conqtoggle:()=>{S.conqOpen=!S.conqOpen;save();sfx('tap');render();},
+    echostart:()=>{egStop();EG.seq=[];EG.round=0;const sb=$('#echoStart');if(sb)sb.disabled=true;egNext();},
+    echotap:()=>{if(!EG.input)return;const k=b.dataset.id;egFlash(k,220);if(k===EG.seq[EG.i]){EG.i++;if(EG.i>=EG.seq.length){EG.input=false;const st=$('#echoStatus');if(st)st.textContent='✨ Точно! Духи одобряют…';EG.timers.push(setTimeout(egNext,700));}}else{egOver();}},
     journalAnchor:()=>{const el=$('#journalSec');if(el)el.scrollIntoView({behavior:REDUCED?'auto':'smooth',block:'start'});},
     deck:()=>go('deck','home'),
     ichingGo:()=>go('practice','iching',{n:S.dayHex,q:'',rr:0,anim:true}),
