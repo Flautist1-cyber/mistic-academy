@@ -2886,16 +2886,18 @@ const LESSONS=[
 VIEWS['games:home']={html(){
   const known=S.known.length;
   const TAGN={memory:'память',logic:'логика',reaction:'реакция',knowledge:'знание',exploration:'исследование',mixed:'микс'};
-  const G=[
-   {sub:'svyazi',ic:'link',c:'#4ade80',n:'Связи дня',d:'Собери 4 семьи по 3 понятия. Новая головоломка каждый день',tag:'logic',rec:S.svyaziStreak?('серия '+S.svyaziStreak+' дн.'):''},
-   {sub:'echo',ic:'spirit',c:'#b7a8ff',n:'Эхо духов',d:'Запомни последовательность духов и повтори',tag:'reaction',rec:S.echoBest?('рекорд '+S.echoBest):''},
-   {sub:'spirits',ic:'users',c:'#ffc857',n:'Духи понятий',d:'Карточки: пойми понятия и духи, которых боишься',tag:'memory',rec:''},
-   {sub:'trainer',ic:'cards',c:'#3ce8b0',n:'Святилище',d:'Руны памяти, испытания и нити судеб',tag:'mixed',rec:''},
-   {sub:'match',ic:'link',c:'#ffc857',n:'Нити судеб',d:'Соедини пары понятий — логика и память',tag:'logic',rec:''},
-   {sub:'flash',ic:'bolt',c:'#4cc9f0',n:'Ритуал памяти',d:'Быстрые карточки за одну минуту',tag:'memory',rec:''},
-   {sub:'test',ic:'grad',c:'#ff5da2',n:'Испытание знания',d:'Проверь, что знаешь понятия твёрдо',tag:'knowledge',rec:''},
-   {sub:'universe',ic:'globe',c:'#ff5da2',n:'Мультивселенная',d:'4 мира, мосты и созвездия',tag:'exploration',rec:''}
+  const BLITZ=[
+   {sub:'echo',ic:'spirit',c:'#b7a8ff',n:'Эхо духов',d:'Запомни последовательность духов и повтори',tag:'реакция',rec:S.echoBest?('рекорд '+S.echoBest):''},
+   {sub:'match',ic:'link',c:'#ffc857',n:'Нити судеб',d:'Соедини пары понятий на время',tag:'логика',rec:''},
+   {sub:'flash',ic:'bolt',c:'#4cc9f0',n:'Ритуал памяти',d:'Быстрые карточки за одну минуту',tag:'память',rec:''},
+   {sub:'test',ic:'grad',c:'#ff5da2',n:'Испытание знания',d:'10 вопросов — проверь твёрдость знания',tag:'знание',rec:''}
   ];
+  const WORLDS=[
+   {sub:'universe',ic:'globe',c:'#ff5da2',n:'Мультивселенная',d:'4 мира, мосты и созвездия — большое исследование',tag:'мир',rec:''},
+   {sub:'trainer',ic:'cards',c:'#3ce8b0',n:'Святилище',d:'Руны памяти, испытания и нити — магический тренажёр',tag:'мир',rec:''},
+   {sub:'spirits',ic:'users',c:'#ffc857',n:'Духи понятий',d:'Коллекция: пойми духов, которых боишься',tag:'коллекция',rec:S.known.length+'/'+TERMS.length}
+  ];
+  const rowG=g=>'<button class="lessonrow" data-act="sub" data-sub="'+g.sub+'" aria-label="'+esc(g.n)+', '+esc(g.tag)+'"><span class="ln" aria-hidden="true" style="color:'+g.c+'">'+ic(g.ic,20)+'</span><span style="flex:1;text-align:left"><b style="font-size:15px">'+esc(g.n)+'</b><br><small style="color:var(--mut)">'+esc(g.d)+'</small></span>'+(g.rec?'<span class="chip" style="flex:none;font-size:10px">'+esc(g.rec)+'</span>':'')+'<span class="chip" style="flex:none;font-size:10px;opacity:.7">'+esc(g.tag)+'</span>'+ic('fwd',14)+'</button>';
   const dayDone=(S.svyaziLast&&Math.floor((Date.now()-S.svyaziLast)/864e5)===0);
   return '<div class="view stagger">'+
   '<section class="hero"><div class="hi">Игровая зала</div><div class="date">понятия, которых боишься — станут союзниками · '+known+'/'+TERMS.length+' знакомых</div></section>'+
@@ -2904,8 +2906,10 @@ VIEWS['games:home']={html(){
    '<div class="small mut" style="margin-top:6px;line-height:1.45">12 понятий скрыты за 4 «семьями». Собери их — и узнаешь, как понятия связаны в жизни. Ошибёшься 4 раза — семьи откроются сами.</div>'+
    '<div class="row" style="margin-top:10px"><button class="btn gold" data-act="sub" data-sub="svyazi">'+ic('bolt',16)+(dayDone?'Сыграть ещё раз':'Играть сегодня')+'</button>'+(S.svyaziStreak?'<span class="small" style="color:#4ade80">🔥 серия '+S.svyaziStreak+' дн.</span>':'')+'</div>'+
   '</section>'+
-  '<section class="sec" style="padding-top:16px"><h2>Все игры</h2><small>выбери по настроению — каждая займёт 1–3 минуты</small></section>'+
-  G.map(g=>'<button class="lessonrow" data-act="sub" data-sub="'+g.sub+'" aria-label="'+esc(g.n)+', '+esc(TAGN[g.tag]||g.tag)+'"><span class="ln" aria-hidden="true" style="color:'+g.c+'">'+ic(g.ic,20)+'</span><span style="flex:1;text-align:left"><b style="font-size:15px">'+esc(g.n)+'</b><br><small style="color:var(--mut)">'+esc(g.d)+'</small></span>'+(g.rec?'<span class="chip" style="flex:none;font-size:10px">'+esc(g.rec)+'</span>':'')+'<span class="chip" style="flex:none;font-size:10px;opacity:.7">'+esc(TAGN[g.tag]||g.tag)+'</span>'+ic('fwd',14)+'</button>').join('')+
+  '<section class="sec" style="padding-top:16px"><h2>⚡ Блиц-игры</h2><small>1–3 минуты: сыграть сейчас, бить рекорды</small></section>'+
+  BLITZ.map(rowG).join('')+
+  '<section class="sec" style="padding-top:18px"><h2>🌌 Мира и коллекции</h2><small>глубокое погружение: миры, тренажёры, коллекции</small></section>'+
+  WORLDS.map(rowG).join('')+
   '<div class="small dim" style="margin-top:12px">XP — за качество, а не за клики. Игры кормят кокон и реликвии.</div>'+
   '</div>';
 }};
@@ -3080,7 +3084,7 @@ VIEWS['games:trainer']={html(){
 },bind(){}};
 /* ============ flash session ============ */
 VIEWS['games:flash']={html(){
-  if(!ui.fl)return '';
+  if(!ui.fl)ui.fl={q:buildSession(false),i:0,flip:false,quiz:false,xp:0,corr:0,ans:0,locked:false,done:false,acc:null,awarded:false};
   const f=ui.fl;
   if(f.done)return '<div class="view"><section class="card donecard" style="margin-top:20px"><div class="big" aria-hidden="true">'+ic('check',34)+'</div><h2 style="margin:8px 0 4px">Обряд завершён</h2><div class="small mut">Точность: <b style="color:var(--gold)">'+(f.ans?Math.round(f.corr/f.ans*100):0)+'%</b> · карточек обработано: '+f.ans+'</div><div class="row" style="margin-top:14px;justify-content:center"><button class="btn gold" data-act="trhome">Ещё раз</button><button class="btn ghost" data-act="practiceHome">На главную</button></div><div class="small dim" style="margin-top:10px">Завтра повторить: '+tomorrowCount()+' '+plural(tomorrowCount(),'карта','карты','карт')+'</div></section></div>';
   const t=TERMS.find(x=>x.id===f.q[f.i]);
@@ -3173,7 +3177,7 @@ VIEWS['games:flash']={html(){
 }};
 /* ============ test session ============ */
 VIEWS['games:test']={html(){
-  if(!ui.tst)return '';
+  if(!ui.tst)ui.tst={qs:shuffle(TERMS.slice()).slice(0,10).map(t=>t.id),i:0,corr:0,ans:0,locked:false,acc:null,misses:0};
   const t2=ui.tst;
   if(t2.acc!=null)return '<div class="view"><section class="card donecard" style="margin-top:20px"><div class="big" aria-hidden="true">'+ic('quiz',34)+'</div><h2 style="margin:8px 0 4px">Испытание завершено</h2><div class="small mut">Точность: <b style="color:var(--gold)">'+t2.acc+'%</b> · верных: '+t2.corr+' из '+t2.ans+'</div><div class="row" style="margin-top:14px;justify-content:center"><button class="btn gold" data-act="trhome">В святилище</button><button class="btn ghost" data-act="practiceHome">На главную</button></div><div class="small dim" style="margin-top:10px">Завтра повторить: '+tomorrowCount()+' '+plural(tomorrowCount(),'карта','карты','карт')+'</div></section></div>';
   const t=TERMS.find(x=>x.id===t2.qs[t2.i]);
@@ -3214,7 +3218,7 @@ VIEWS['games:test']={html(){
 }};
 /* ============ matching ============ */
 VIEWS['games:match']={html(){
-  if(!ui.mt)return '';
+  if(!ui.mt){const pick=shuffle(TERMS.slice()).slice(0,6);ui.mt={left:shuffle(pick.slice()),right:shuffle(pick.slice()),finished:false,started:false,misses:0,time:'00:00',combo:0,maxCombo:0,bonus:0};}
   const m=ui.mt;
   if(m.finished){
     return '<div class="view">'+backBtn('Игры')+
