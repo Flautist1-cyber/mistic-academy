@@ -892,6 +892,20 @@ function pracLevel(pid){const c=pracCount(pid);let l=1;for(let i=1;i<PLOW.length
 function pracSumLvl(){let s=0;PRACS.forEach(p=>{s+=pracLevel(p.id);});return s;}
 function plNext(pid){const l=pracLevel(pid),c=pracCount(pid),cur=PLOW[l-1],nxt=PLOW[l]||null;return{nxt:nxt,l:l,c:c,prog:nxt?Math.min(100,Math.max(0,Math.round((c-cur)/(nxt-cur)*100))):100};}
 const GUARD=[[5,'Искра духа','Твои практики только начинают жить — дух лишь родился. Корми его практикой.'],[8,'Светлый дух','Первая аура: ритуал обрёл форму, дух крепит.'],[12,'Хранитель ритма','Нимб — дух живёт своим ритмом и ведёт тебя.'],[16,'Ясновидящий','Третье око: практики переварены — ты видишь сквозь туман.'],[20,'Крылатый страж','Крылья — воля и внимание подняли тебя.'],[24,'Адепт Академии','Корона — мастерство почти в руках.'],[25,'Совершенный дух','Максимальная эволюция: все 5 практик по 5 уровня. ✦']];
+const LP2PRAC={1:'breath',2:'gaze',3:'scan',4:'hold',5:'stage'};
+function chainDays(pid){
+ try{
+  const dstr=d=>{const x=new Date();x.setDate(x.getDate()-d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');};
+  let n=0;
+  for(let i=0;i<400;i++){
+   const p=(((S.days||{})[dstr(i)]||{}).p)||[];
+   if(p.indexOf(pid)>=0)n++;
+   else if(i===0)continue;
+   else break;
+  }
+  return n;
+ }catch(e){return 0;}
+}
 function guardRank(sum){let r=GUARD[0];for(const g of GUARD)if(sum>=g[0])r=g;return{n:r[1],d:r[2]};}
 function guardNext(sum){for(const g of GUARD)if(g[0]>sum)return{n:g[1],at:g[0],need:g[0]-sum};return null;}
 function guardianSVG(sum){
@@ -1134,6 +1148,11 @@ const ACH=[
 {id:'a3',svg:'wind',icon:'🧘',name:'Неделя дышания',d:'Серия 7 дней',f:s=>s.streak>=7},
 {id:'a4',svg:'book',icon:'📖',name:'Знаток',d:'10 знакомых терминов',f:s=>s.known.length>=10},
 {id:'a5',svg:'spirit',icon:'🦉',name:'Друг сов',d:'Разбуди сову',f:s=>!!s.metOwl},
+{id:'r1',svg:'leaf',icon:'🏆',name:'Реликвия: Покой',d:'Доведи «Дыхание» до конца',f:s=>{try{const q=plNext('breath');return !q.nxt&&q.c>0;}catch(e){return false;}}},
+{id:'r2',svg:'leaf',icon:'🏆',name:'Реликвия: Ясность',d:'Доведи «Взгляд» до конца',f:s=>{try{const q=plNext('gaze');return !q.nxt&&q.c>0;}catch(e){return false;}}},
+{id:'r3',svg:'leaf',icon:'🏆',name:'Реликвия: Опора',d:'Доведи «Полку» до конца',f:s=>{try{const q=plNext('hold');return !q.nxt&&q.c>0;}catch(e){return false;}}},
+{id:'r4',svg:'leaf',icon:'🏆',name:'Реликвия: Чувство',d:'Доведи «Скан тела» до конца',f:s=>{try{const q=plNext('scan');return !q.nxt&&q.c>0;}catch(e){return false;}}},
+{id:'r5',svg:'leaf',icon:'🏆',name:'Реликвия: Действие',d:'Доведи «Портал» до конца',f:s=>{try{const q=plNext('stage');return !q.nxt&&q.c>0;}catch(e){return false;}}},
 {id:'a6',svg:'grad',icon:'🎓',name:'Выпускник',d:'Пройди все 5 посвящений',f:s=>s.lessons.length>=5},
 {id:'a7',svg:'yin',icon:'🔮',name:'Оракул',d:'Вытяни 10 гексаграмм',f:s=>s.stats.draws>=10},
 {id:'a8',svg:'bolt',icon:'⚡',name:'Скорость',d:'Нити судеб быстрее 60 сек',f:s=>s.stats.matches>0&&s.stats.bestMatch<=60},
@@ -2412,7 +2431,7 @@ VIEWS['practice:done']={html(param){
 },bind(param,scope){
   scope.querySelectorAll('[data-act="xpgain"]').forEach(b=>{
     if(b._x)return;b._x=true;
-    b.addEventListener('click',()=>{let bn=0;try{const cc=S.coc;if(cc&&cc.awake&&!cocHungry())bn=2;}catch(e){}awardXP(+b.dataset.n+bn,'практика «'+(PRACMAP[param.pid]||{}).n+'»'+(bn?' · кокон сыт +'+bn:''));go('practice','home',null,false);});
+    b.addEventListener('click',()=>{let bn=0;try{const cc=S.coc;if(cc&&cc.awake&&!cocHungry())bn=2;}catch(e){}awardXP(+b.dataset.n+bn,'практика «'+(PRACMAP[param.pid]||{}).n+'»'+(bn?' · кокон сыт +'+bn:''));try{if(chainDays(param.pid)===3){S.dust=(S.dust||0)+5;toast('🔥 Цепочка! «'+(PRACMAP[param.pid]||{}).n+'» 3 дня подряд — +5✦');}}catch(e){}go('practice','home',null,false);});
   });
 }};
 document.addEventListener('click',e=>{
@@ -3392,10 +3411,12 @@ VIEWS['courses:home']={html(){
   '<section class="sec" style="padding-top:16px"><h2>Посвящения</h2><small>каждое посвящение — теория и испытание извлечения</small></section>'+
   LESSONS.map(l=>{
     const done=S.lessons.includes(l.n);
-    return '<button class="lessonrow" data-act="lesson" data-n="'+l.n+'" aria-label="Посвящение '+l.n+': '+esc(l.t)+(done?', пройден':'')+'">'+
-    '<span class="ln" aria-hidden="true">'+(done?ic('check',18):l.n)+'</span>'+
-    '<span style="flex:1;text-align:left"><b style="font-size:15px">'+esc(l.t)+'</b><br><small style="color:var(--mut)">'+esc(l.sub)+'</small></span>'+
-    (done?'<span class="tag" style="color:var(--ok)">пройден</span>':'<span class="tag" style="color:var(--gold)">+15 XP</span>')+'</button>';
+    const lpid=LP2PRAC[l.n];const llocked=!done&&!((S.tut||{})[lpid]);
+    const lpn=((PRACS.find(p=>p.id===lpid)||{}).n)||'';
+    return '<button class="lessonrow" data-act="lesson" data-n="'+l.n+'" aria-label="Посвящение '+l.n+': '+esc(l.t)+(done?', пройден':(llocked?', закрыто':''))+'">'+
+    '<span class="ln" aria-hidden="true">'+(done?ic('check',18):(llocked?'🔒':l.n))+'</span>'+
+    '<span style="flex:1;text-align:left"><b style="font-size:15px">'+esc(l.t)+'</b><br><small style="color:var(--mut)">'+esc(l.sub)+(llocked?'':' · → практика «'+esc(lpn)+'»')+'</small></span>'+
+    (done?'<span class="tag" style="color:var(--ok)">пройден</span>':(llocked?'<span class="tag">🔒 посвящение «'+esc(lpn)+'»</span>':'<span class="tag" style="color:var(--gold)">+15 XP</span>'))+'</button>';
   }).join('')+
   '<section class="sec" style="margin-top:18px"><h2>Малые ритуалы</h2><small>короткие: 2 минуты теории и испытание</small></section>'+
   MINI.map(m=>{
@@ -3824,7 +3845,7 @@ document.addEventListener('click',e=>{
     starttest:()=>{ui.tst={qs:shuffle(TERMS.slice()).slice(0,10).map(t=>t.id),i:0,corr:0,ans:0,locked:false,acc:null,misses:0};go('games','test');},
     startmatch:()=>{const pick=shuffle(TERMS.slice()).slice(0,6);ui.mt={left:shuffle(pick.slice()),right:shuffle(pick.slice()),finished:false,started:false,misses:0,time:'00:00',combo:0,maxCombo:0,bonus:0};go('games','match');},
     world:()=>openWorld(b.dataset.id),
-    lesson:()=>{ui.lp={n:+b.dataset.n,phase:'steps',step:0,qi:0,misses:0,miss:0,locked:false};go('courses','lesson',{n:+b.dataset.n});},
+    lesson:()=>{const lpid=LP2PRAC[+b.dataset.n];if(lpid&&!((S.tut||{})[lpid])&&!S.lessons.includes(+b.dataset.n)){toast('🔒 Сначала посвяти себя практике «'+(((PRACS.find(p=>p.id===lpid)||{}).n)||lpid)+'» — и урок Гримуара откроется');return;}ui.lp={n:+b.dataset.n,phase:'steps',step:0,qi:0,misses:0,miss:0,locked:false};go('courses','lesson',{n:+b.dataset.n});},
     mini:()=>{ui.lp={miniId:b.dataset.id,phase:'steps',step:0,qi:0,misses:0,miss:0,locked:false};go('courses','lesson',{id:b.dataset.id});},
     lpNext:()=>{const lp=ui.lp;if(!lp)return;const l=lp.miniId?MINI.find(x=>x.id===lp.miniId):LESSONS.find(x=>x.n===lp.n);if(lp.step<l.steps.length-1)lp.step++;else lp.phase='quiz';sfx('tap');render();},
     install:doInstall,
