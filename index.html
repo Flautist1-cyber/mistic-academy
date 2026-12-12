@@ -1654,7 +1654,7 @@ VIEWS['practice:home']={html(){
   const done=t.length>=3;
   return '<div class="view stagger">'+
   '<section class="hero"><div class="hi">'+ic('moon',22)+' Привет. Ты здесь — уже практика.</div><div class="date">'+new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'})+'</div></section>'+
-  conqHTML()+'<section class="card" style="margin-top:16px"><div class="ritual">'+
+  conqHTML()+abHTML()+'<section class="card" style="margin-top:16px"><div class="ritual">'+
     '<div class="ring"><svg width="86" height="86" viewBox="0 0 86 86"><circle cx="43" cy="43" r="37" fill="none" stroke="rgba(139,123,255,.2)" stroke-width="7"/><circle cx="43" cy="43" r="37" fill="none" stroke="url(#ringgrad)" stroke-width="7" stroke-linecap="round" stroke-dasharray="'+(2*Math.PI*37).toFixed(1)+'" stroke-dashoffset="'+(2*Math.PI*37*(1-Math.min(t.length,3)/3)).toFixed(1)+'" transform="rotate(-90 43 43)"/><defs><linearGradient id="ringgrad"><stop offset="0" stop-color="#6d5df6"/><stop offset="1" stop-color="#ffc857"/></linearGradient></defs></svg><div class="n">'+Math.min(t.length,3)+'/3</div></div>'+
     '<div style="flex:1"><h3>'+(done?'Ритуал дня выполнен ✦':'Сегодняшний ритуал')+'</h3><div class="small mut">'+(done?'Серия защищена. Завтра — новый день.':'Три любые практики: дыхание, взгляд, полка, скан или портал. Занимает 2–4 минуты каждая.')+'</div>'+
     '<div class="pr4" role="group" aria-label="Быстрый вход в практики">'+PRACS.map(p=>{
@@ -1793,6 +1793,31 @@ function conqHTML(){
    return '<div style="display:flex;align-items:flex-start;gap:10px;margin-top:10px"><div style="flex:1"><b style="font-size:14px">'+c.n+'</b> <span style="letter-spacing:3px;font-size:11px">'+dots+'</span>'+(got>=3?'<div class="small dim" style="margin-top:2px">'+c.fr[2]+'</div>':'<div class="small mut" style="margin-top:2px">ещё '+(3-got)+' фрагм. · практики «'+pn+'»</div>')+'</div></div>';
   }).join('')+
   '<div class="small mut" style="margin-top:10px;border-top:1px solid var(--line);padding-top:8px">3 практики любой темы дарят её понятие целиком: собранное = +10✦ и строка озарения навсегда.</div></section>';}catch(e){return '';}
+}
+/* A/B эксперименты: какая техника дыхания лучше КОРМИТ именно этого пользователя — сравнение дельт замеров */
+const ABMODES={classic:'classic',bal:'bal',dis:'dis',vac:'vac'};
+const ABLABEL={classic:'🌬 Классика',bal:'⚖ Равновесное',dis:'⚡ Нарушение',vac:'🏝 Отпуск'};
+function measImp(m){try{const b=m.before,a=m.after;return ((a[0]-b[0])+(b[1]-a[1])+(a[2]-b[2]))/3;}catch(e){return null;}}
+function abGroups(){
+ const g={};
+ (S.meas||[]).forEach(m=>{
+  if(!m||m.pid!=='breath'||!Array.isArray(m.before)||!Array.isArray(m.after))return;
+  const imp=measImp(m);if(imp==null||isNaN(imp))return;
+  const raw=(m.st&&m.st.mode)||'classic';const k=ABMODES[raw]||'classic';
+  (g[k]=g[k]||[]).push(imp);
+ });
+ const out=[];for(const k in g)if(g[k].length>=2)out.push({k:k,n:g[k].length,avg:Math.round(g[k].reduce((s,x)=>s+x,0)/g[k].length*10)/10});
+ out.sort((a,b)=>b.avg-a.avg);return out;
+}
+function abHTML(){
+ try{
+  const g=abGroups();if(g.length<2)return '';
+  const max=Math.max(0.1,...g.map(x=>Math.max(x.avg,0.1)));
+  return '<section class="card" style="margin-top:14px"><div class="sec" style="padding-top:0"><h2 style="font-size:18px">🧪 Твои эксперименты</h2></div>'+
+  g.map((x,i)=>'<div style="margin-top:10px"><div class="row" style="justify-content:space-between"><b style="font-size:14px">'+ABLABEL[x.k]+'</b><span class="small" style="color:'+(x.avg>=0?'var(--ok)':'rgba(255,255,255,.45)')+'">'+(x.avg>=0?'+':'')+x.avg+' · '+x.n+' раз'+(x.n>1?'а':'')+'</span></div>'+
+  '<div style="height:6px;border-radius:4px;background:rgba(255,255,255,.07);margin-top:4px;overflow:hidden"><div style="height:6px;border-radius:4px;width:'+Math.round(Math.max(0,x.avg)/max*100)+'%;background:'+(i===0?'var(--gold)':'rgba(139,123,255,.5)')+'"></div></div></div>').join('')+
+  '<div class="small mut" style="margin-top:10px;border-top:1px solid var(--line);padding-top:8px">'+(g[0].avg>0?'По твоим замерам лучше всего тебя сейчас кормит '+ABLABEL[g[0].k]+'. Тело решает, не методичка — выбирай его чаще.':'Обе техники пока молчат в твоих замерах — продолжай практиковать, данные скажут больше.')+'</div></section>';
+ }catch(e){return '';}
 }
 const BOSSES={
  breath:{n:'Удушение',why:'Задержка дыхания длиннее на 4 секунды — 11. Кокон проверяет твоё доверие.',rule:'Победа: пройти все циклы, не нажав «Пауза» ни разу'},
@@ -2179,7 +2204,7 @@ function afterPractice(pid,stats){
   btn.addEventListener('click',()=>{
     if(btn.dataset.took)return;btn.dataset.took='1';
     if(!measDraft.after)return;
-    const m={d:ds(),pid:pid,before:measDraft.before,after:measDraft.after,t:Date.now(),st:{reps:stats.reps||0,intent:stats.intent||'',caught:stats.caught||0,missed:stats.missed||0}};
+    const m={d:ds(),pid:pid,before:measDraft.before,after:measDraft.after,t:Date.now(),st:{reps:stats.reps||0,intent:stats.intent||'',caught:stats.caught||0,missed:stats.missed||0,mode:RUNMODE||null,boss:stats.boss||null}};
     const plv0=pracLevel(pid),gsum0=pracSumLvl();
     S.meas.push(m);if(S.meas.length>400)S.meas=S.meas.slice(-400);
     ensureDay();S.days[ds()].p.push(pid);
