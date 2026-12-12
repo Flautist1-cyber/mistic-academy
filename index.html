@@ -890,6 +890,35 @@ const PLMETA={
 function pracCount(pid){let c=0;try{for(const k in S.days)c+=(S.days[k].p||[]).filter(x=>x===pid).length;}catch(e){}let m=0;try{(S.meas||[]).forEach(x=>{if(x&&x.pid===pid)m++;});}catch(e){}return Math.max(c,m);}
 function pracLevel(pid){const c=pracCount(pid);let l=1;for(let i=1;i<PLOW.length;i++)if(c>=PLOW[i])l=i+1;return l;}
 function pracSumLvl(){let s=0;PRACS.forEach(p=>{s+=pracLevel(p.id);});return s;}
+function runScript(pid){
+  const base=RUNSCRIPT[pid]||RUNSCRIPT.breath||{};
+  let plv=1;try{plv=pracLevel(pid);}catch(e){}
+  if(plv<3)return base;
+  const rs=Object.assign({},base);
+  if(base.total)rs.total=Math.round(base.total*(plv>=5?1.3:1.15));
+  const adv={
+   breath:[[0,'Продвинутый ритм: вдох 5 — задержка 7 — выдох 8. Тело готово большему.'],[50,'Счёт без опоры: только ощущение ритма, без цифр.'],[90,'Финальный цикл в глубокой паузе — пауза длиннее выдоха.']],
+   gaze:[[0,'Двойной взгляд: держишь взгляд — и слышишь звуки вокруг.'],[50,'Взгляд без объекта: внимание ради внимания.'],[90,'Мягкий взгляд — ясность без усилия.']],
+   hold:[[0,'Полка в движении: собранность на ходу.'],[50,'Полка без опоры: собранность сама по себе.'],[90,'Полка для других: твоё состояние успокаивает вокруг.']],
+   scan:[[0,'Скан за телом: эмоции — тот же язык тела.'],[50,'Скан в обратную сторону: без остановок, сверху вниз.'],[90,'Скан пространства: тело не заканчивается на коже.']],
+   stage:[[0,'Портал длиннее: больше времени на разгон — вход глубже.'],[50,'Двойной заход: дыхание + яркая визуализация удачного выхода.'],[90,'Власть над страхом: входи так, будто сцена уже твоя.']]
+  };
+  if(adv[pid])rs.cues=adv[pid];
+  return rs;
+}
+function pracStreak(pid){
+  try{
+    let streak=0;const now=new Date();
+    for(let k=0;k<60;k++){
+      const d=new Date(now.getTime()-k*864e5);
+      const key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+      const rec=(S.days||{})[key];
+      if(rec&&(rec.p||[]).indexOf(pid)>=0)streak++;
+      else if(k>0)break;
+    }
+    return streak;
+  }catch(e){return 0;}
+}
 function plNext(pid){const l=pracLevel(pid),c=pracCount(pid),cur=PLOW[l-1],nxt=PLOW[l]||null;return{nxt:nxt,l:l,c:c,prog:nxt?Math.min(100,Math.max(0,Math.round((c-cur)/(nxt-cur)*100))):100};}
 const GUARD=[[5,'Искра духа','Твои практики только начинают жить — дух лишь родился. Корми его практикой.'],[8,'Светлый дух','Первая аура: ритуал обрёл форму, дух крепит.'],[12,'Хранитель ритма','Нимб — дух живёт своим ритмом и ведёт тебя.'],[16,'Ясновидящий','Третье око: практики переварены — ты видишь сквозь туман.'],[20,'Крылатый страж','Крылья — воля и внимание подняли тебя.'],[24,'Адепт Академии','Корона — мастерство почти в руках.'],[25,'Совершенный дух','Максимальная эволюция: все 5 практик по 5 уровня. ✦']];
 const LP2PRAC={1:'breath',2:'gaze',3:'scan',4:'hold',5:'stage'};
@@ -1748,7 +1777,8 @@ VIEWS['practice:home']={html(){
     '<div style="flex:1"><h3>'+(done?'Ритуал дня выполнен ✦':'Сегодняшний ритуал')+'</h3><div class="small mut">'+(done?'Серия защищена. Завтра — новый день.':'Три любые практики: дыхание, взгляд, полка, скан или портал. Занимает 2–4 минуты каждая.')+'</div>'+
     '<div class="pr4" role="group" aria-label="Быстрый вход в практики">'+PRACS.map(p=>{
       const isDone=t.includes(p.id);
-      return '<button data-act="prgo" data-id="'+p.id+'" aria-label="'+esc(p.n)+', '+esc(p.time)+'"><span class="em">'+ic(p.icon,24)+'</span><span class="nm">'+esc(p.n)+'</span>'+(isDone?'<span class="check">'+ic('check',13)+'</span>':'')+'</button>';
+      const pst=pracStreak(p.id);
+      return '<button data-act="prgo" data-id="'+p.id+'" aria-label="'+esc(p.n)+', '+esc(p.time)+(pst>1?', серия '+pst+' дн.':'')+'" style="position:relative"><span class="em">'+ic(p.icon,24)+'</span><span class="nm">'+esc(p.n)+'</span>'+(isDone?'<span class="check">'+ic('check',13)+'</span>':'')+(pst>1?'<span style="position:absolute;top:3px;right:5px;color:#ff9d5c;font-size:10px;font-weight:700">🔥'+pst+'</span>':'')+'</button>';
     }).join('')+'</div></div></div></section>'+
   cocHTML()+conqHTML()+
   '<section class="card" style="margin-top:12px"><div class="row" style="justify-content:space-between;align-items:center;gap:10px"><div><b style="font-size:14px">✦ Сила практик</b><div class="small dim">уровни, способности и эволюция духа-хранителя</div></div><button class="btn gold" data-act="powgo">'+ic('spark',15)+'Открыть</button></div></section>'+
@@ -2139,7 +2169,7 @@ function runTut(pid,slot){
 VIEWS['practice:run']={html(pid){
   const p=PRACMAP[pid];if(!p)return '';
   measDraft={before:null,after:null};
-  const rs=RUNSCRIPT[pid]||{};
+  const rs=runScript(pid)||{};
   const plv=pracLevel(pid);
   const learned=!!(S.tut||{})[pid];
   const banner=learned?'':'<section class="card" style="margin-top:12px;border:1px solid rgba(233,180,81,.45)"><div class="row"><div style="flex:1"><b style="color:#e9b451">🎓 Впервые здесь?</b><div class="small mut" style="margin-top:3px">Пройди 2-минутное посвящение — и техника ясна до мелочей. Потом практика пойдёт легко.</div></div><button class="btn gold" data-act="tutgo" data-id="'+pid+'">'+ic('grad',15)+'Посвящение</button></div></section>';
@@ -2191,7 +2221,7 @@ function stanceModal(slot){
 function startPractice(pid,slot,mode){
   stopRun();
   const p=PRACMAP[pid];
-  const rs=RUNSCRIPT[pid]||RUNSCRIPT.breath;
+  const rs=runScript(pid)||RUNSCRIPT.breath;
   const pl=pracLevel(pid);
   RUNMODE=mode||null;
   const vac=RUNMODE==='vac';
