@@ -1819,6 +1819,36 @@ function abHTML(){
   '<div class="small mut" style="margin-top:10px;border-top:1px solid var(--line);padding-top:8px">'+(g[0].avg>0?'По твоим замерам лучше всего тебя сейчас кормит '+ABLABEL[g[0].k]+'. Тело решает, не методичка — выбирай его чаще.':'Обе техники пока молчат в твоих замерах — продолжай практиковать, данные скажут больше.')+'</div></section>';
  }catch(e){return '';}
 }
+/* Аналитика оракула: статистика по твоим вопросам (журнал И Цзин) — темы, повторы, коллекция */
+const HEXSTOP=['почему','когда','если','чтобы','этого','этом','своё','свой','своя','свои','своих','мной','нем','нём','них','всё','всех','всем','так','там','тут','себя','себе','сам','сама','моё','мои','моих','мою','мою','чем','чём','ком','без','для','при','над','под','без','уже','ещё','хоть','лишь',' justa','лишь','justa','абы','бых','кая','тое','ся','не','ли','бы','же','бы','лишь'];
+function hexThemes(){
+ const cnt={};
+ (S.journal||[]).forEach(j=>{
+  if(!j||!j.q)return;
+  String(j.q).toLowerCase().replace(/[^а-яёa-z\s-]/gi,' ').split(/\s+/).forEach(w=>{
+   if(w.length<4||HEXSTOP.indexOf(w)>=0)return;
+   cnt[w]=(cnt[w]||0)+1;
+  });
+ });
+ return Object.keys(cnt).map(w=>[w,cnt[w]]).sort((a,b)=>(b[1]-a[1])||(a[0]<b[0]?-1:1)).slice(0,3);
+}
+function hexAnHTML(){
+ try{
+  const js=(S.journal||[]).filter(j=>j&&j.q);
+  if(js.length<3)return '';
+  const th=hexThemes();
+  const hn=Object.keys(S.hexes||{}).length;
+  const trn=Object.keys(S.tris||{}).length;
+  const rev=js.filter(j=>j.rev).length;
+  const repeat=th.length&&th[0][1]>=3;
+  return '<section class="sec" style="margin-top:18px"><h2><span class="mark">☯</span> Аналитика оракула</h2></section>'+
+  '<section class="card">'+
+  '<div class="small" style="line-height:1.7">Вопросов задано: <b>'+js.length+'</b> · открытых гексаграмм: <b>'+hn+'/64</b> · триграмм: <b>'+trn+'/8</b>'+(rev?' · возвратов к старым: <b>'+rev+'</b>':'')+'</div>'+
+  (th.length?'<div style="margin-top:10px"><div class="small mut" style="margin-bottom:6px">Повторяющиеся темы твоих вопросов:</div>'+th.map(t=>'<div class="row" style="justify-content:space-between;margin-top:4px"><span style="font-size:14px">«'+esc(t[0])+'»</span><span class="small dim">'+t[1]+'×</span></div>').join('')+'</div>':'')+
+  '<div class="small mut" style="margin-top:10px;border-top:1px solid var(--line);padding-top:8px">'+(repeat?'Один вопрос возвращается к тебе '+th[0][1]+' раза — оракул не гадает, а показывает: там незавершённое. Вернись к нему и сделай один маленький шаг в реальности.':'Твои вопросы расходятся по темам — это знак открытого поиска. Оракул молчит не зря: спрашивай, когда придёт время.')+'</div>'+
+  '</section>';
+ }catch(e){return '';}
+}
 const BOSSES={
  breath:{n:'Удушение',why:'Задержка дыхания длиннее на 4 секунды — 11. Кокон проверяет твоё доверие.',rule:'Победа: пройти все циклы, не нажав «Пауза» ни разу'},
  gaze:{n:'Рассеяние',why:'Духи-помехи атакуют вдвое чаще. Внимание — в осаде.',rule:'Победа: отбить 5 атак — тапай духов'},
@@ -2377,7 +2407,7 @@ VIEWS['practice:iching']={html(param){
   '<div class="row" style="margin-top:8px"><button class="btn ghost block" id="iqCoins">🪙 Свой расклад — монеты (6 бросков)</button></div></section>'+
   '<section class="card" id="iqResult"><div class="empty">'+ic('yin',30)+'<b>Гексаграмма ждёт вопроса</b><span>Напиши, что тебя занимает, и нажми «Спросить». Ответ — направление, а не приговор.</span></div></section>'+
   '<div class="row" style="margin-top:12px"><button class="btn ghost" data-act="hexes">☯ Все 64 гексаграммы</button><button class="btn ghost" data-act="journalAnchor">Журнал вопросов ↓</button></div>'+
-  '<section class="sec" id="journalSec"><h2><span class="mark">📓</span> Журнал вопросов</h2><small>дата · вопрос · гексаграмма · отклик</small></section>'+
+  hexAnHTML()+'<section class="sec" id="journalSec"><h2><span class="mark">📓</span> Журнал вопросов</h2><small>дата · вопрос · гексаграмма · отклик</small></section>'+
   '<section class="card"><div style="position:relative"><span style="position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--dim)" aria-hidden="true">'+ic('search',16)+'</span><input class="inp" id="jq" type="search" placeholder="Поиск по журналу…" style="padding-left:38px" aria-label="Поиск по журналу"></div><div id="jList" style="margin-top:6px"></div></section>'+
   '</div>';
 },bind(param,scope){
