@@ -1123,6 +1123,7 @@ function loadState(){
     if(typeof S.seen!=='object'||!S.seen)S.seen={};
     if(typeof S.goalsClaimed!=='object'||!S.goalsClaimed)S.goalsClaimed={};
     if(!S.week||typeof S.week!=='object')S.week={k:0,hex:0};
+    if(!S.conq||typeof S.conq!=='object')S.conq={};
     if(typeof S.weekClaimed!=='number')S.weekClaimed=0;
     S.journal.forEach(j=>{if(typeof j.note!=='string')j.note='';if(!j.id)j.id='j'+Date.now()+ri(999);});
     S.meas=S.meas.filter(m=>m&&Array.isArray(m.before)&&Array.isArray(m.after)).slice(-400);
@@ -1653,7 +1654,7 @@ VIEWS['practice:home']={html(){
   const done=t.length>=3;
   return '<div class="view stagger">'+
   '<section class="hero"><div class="hi">'+ic('moon',22)+' Привет. Ты здесь — уже практика.</div><div class="date">'+new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'})+'</div></section>'+
-  '<section class="card" style="margin-top:16px"><div class="ritual">'+
+  conqHTML()+'<section class="card" style="margin-top:16px"><div class="ritual">'+
     '<div class="ring"><svg width="86" height="86" viewBox="0 0 86 86"><circle cx="43" cy="43" r="37" fill="none" stroke="rgba(139,123,255,.2)" stroke-width="7"/><circle cx="43" cy="43" r="37" fill="none" stroke="url(#ringgrad)" stroke-width="7" stroke-linecap="round" stroke-dasharray="'+(2*Math.PI*37).toFixed(1)+'" stroke-dashoffset="'+(2*Math.PI*37*(1-Math.min(t.length,3)/3)).toFixed(1)+'" transform="rotate(-90 43 43)"/><defs><linearGradient id="ringgrad"><stop offset="0" stop-color="#6d5df6"/><stop offset="1" stop-color="#ffc857"/></linearGradient></defs></svg><div class="n">'+Math.min(t.length,3)+'/3</div></div>'+
     '<div style="flex:1"><h3>'+(done?'Ритуал дня выполнен ✦':'Сегодняшний ритуал')+'</h3><div class="small mut">'+(done?'Серия защищена. Завтра — новый день.':'Три любые практики: дыхание, взгляд, полка, скан или портал. Занимает 2–4 минуты каждая.')+'</div>'+
     '<div class="pr4" role="group" aria-label="Быстрый вход в практики">'+PRACS.map(p=>{
@@ -1764,6 +1765,35 @@ const RUNSCRIPT={
  }
 };
 /* ============ ЭТАП 3 · БОССЫ-СТРАхи: пробуждаются после 3+ практик того же типа ============ */
+/* Детектив понятий: каждая завершённая практика дарит фрагмент понятия; 3 фрагмента = ознания +10✦ */
+const CONCEPTS={
+ breath:{n:'Покой',fr:['Покой — не тишина вокруг, а пауза внутри себя.','Замечаю: дыхание можно удлинить — и ум следом.','Покой не требует условий. Он уже здесь, между вдохом и выдохом.']},
+ gaze:{n:'Ясность',fr:['Внимание — мышца: она растёт от каждого возврата.','Ясность наступает не когда смотришь долго, а когда не торопишься.','Туман — не враг. Это внимание, которое просто устало ждать.']},
+ hold:{n:'Опора',fr:['Опора начинается с решения «я остаюсь».','Тело держит меня даже когда я о нём забываю.','Сила — не отсутствие страха, а 8 повторений несмотря на него.']},
+ scan:{n:'Чувство',fr:['Чувства приходят и уходят — я то, в чём они всплывают.','Назанное чувство теряет власть, неназанное растёт.','Тело говорит языком ощущений. Скан — слушать без правок.']},
+ stage:{n:'Действие',fr:['Намерение без тела — мечта, тело без намерения — привычка.','Поза силы меняет не мир — меняется тот, кто на тебя смотрит.','Действие, начатое стоя, доходит до конца.']}
+};
+const CONCEPT_KEYS=['breath','gaze','hold','scan','stage'];
+function conqGot(pid){try{return (S.conq||{})[pid]||0;}catch(e){return 0;}}
+function conqAward(pid){
+ if(!CONCEPTS[pid])return null;
+ const got=conqGot(pid);if(got>=3)return null;
+ if(!S.conq||typeof S.conq!=='object')S.conq={};
+ S.conq[pid]=got+1;
+ const c=CONCEPTS[pid];
+ if(got+1>=3){S.dust=(S.dust||0)+10;return{n:c.n,text:c.fr[2],full:true};}
+ return{n:c.n,got:got+1,full:false};
+}
+function conqHTML(){
+ try{return '<section class="card" style="margin-top:14px"><div class="sec" style="padding-top:0"><h2 style="font-size:18px">🔎 Детектив понятий</h2></div>'+
+  CONCEPT_KEYS.map(k=>{
+   const c=CONCEPTS[k],got=conqGot(k);
+   const dots=[0,1,2].map(i=>'<span style="color:'+(i<got?'var(--gold)':'rgba(255,255,255,.18)')+'">●</span>').join('');
+   const pn=((typeof PRACS!=='undefined'&&PRACS.find(p=>p.id===k))||{}).n||k;
+   return '<div style="display:flex;align-items:flex-start;gap:10px;margin-top:10px"><div style="flex:1"><b style="font-size:14px">'+c.n+'</b> <span style="letter-spacing:3px;font-size:11px">'+dots+'</span>'+(got>=3?'<div class="small dim" style="margin-top:2px">'+c.fr[2]+'</div>':'<div class="small mut" style="margin-top:2px">ещё '+(3-got)+' фрагм. · практики «'+pn+'»</div>')+'</div></div>';
+  }).join('')+
+  '<div class="small mut" style="margin-top:10px;border-top:1px solid var(--line);padding-top:8px">3 практики любой темы дарят её понятие целиком: собранное = +10✦ и строка озарения навсегда.</div></section>';}catch(e){return '';}
+}
 const BOSSES={
  breath:{n:'Удушение',why:'Задержка дыхания длиннее на 4 секунды — 11. Кокон проверяет твоё доверие.',rule:'Победа: пройти все циклы, не нажав «Пауза» ни разу'},
  gaze:{n:'Рассеяние',why:'Духи-помехи атакуют вдвое чаще. Внимание — в осаде.',rule:'Победа: отбить 5 атак — тапай духов'},
@@ -2169,7 +2199,7 @@ function afterPractice(pid,stats){
     }
     if(stats.stance)gain+=3;
     let bossWin=false;
-    if(stats.boss){bossWin=bossResult(stats.boss,stats);if(bossWin){S.dust=(S.dust||0)+50;if(!S.bosses)S.bosses={};S.bosses[stats.boss]={w:(((S.bosses||{})[stats.boss]||{}).w||0)+1,t:Date.now()};}gain=bossWin?gain+8:2;}
+    if(stats.boss){bossWin=bossResult(stats.boss,stats);if(bossWin){S.dust=(S.dust||0)+50;if(!S.bosses)S.bosses={};S.bosses[stats.boss]={w:(((S.bosses||{})[stats.boss]||{}).w||0)+1,t:Date.now()};}gain=bossWin?gain+8:2;}try{const ca=conqAward(pid);if(ca){save();toast(ca.full?'💡 Понятие «'+ca.n+'» собрано · +10✦ — '+ca.text:'🔎 Фрагмент понятия «'+ca.n+'» · '+ca.got+'/3',{gold:!!ca.full,icon:'spark',ms:ca.full?5200:3200});}}catch(e){}
     const plv1=pracLevel(pid);
     if(plv1>=5)gain=Math.round(gain*1.5);
     if(plv1>plv0)gain+=12*plv1;
