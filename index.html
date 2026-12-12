@@ -2177,7 +2177,7 @@ VIEWS['practice:run']={html(pid){
   const stanceCard=pid==='stage'?'<section class="card" style="margin-top:12px"><div class="row" style="justify-content:space-between;align-items:center;gap:10px"><div style="flex:1"><b style="font-size:14px">🗿 Поза силы · бафф портала</b><div class="small dim" style="margin-top:2px">чек-лист 30 секунд — и фаза разгона портала станет длиннее на 30 секунд (+3 XP за стойкость)</div></div><button class="btn gold" id="stanceBtn" style="padding:8px 14px">Встать</button></div></section>':'';
   const plan=rs.plan?'<details class="plantut"><summary>'+ic('info',15)+'ЧТО БУДЕТ · ПОШАГОВО<span class="chev" aria-hidden="true">'+ic('fwd',14)+'</span></summary><div class="planbody"><ul class="tutrules">'+rs.plan.map(x=>'<li>'+x+'</li>').join('')+'</ul></div></details>':'';
   return '<div class="view stagger">'+backBtn('Порталы')+
-  '<div class="runhead"><span class="ric" aria-hidden="true">'+ic(p.icon,26)+'</span><div><h2>'+esc(p.n)+'</h2><p>'+esc(PRAC_DESC[pid]||p.d)+'</p>'+feedLine+(plv>1?'<div class="small" style="margin-top:3px;color:var(--gold)">✦ Уровень '+plv+' · '+esc(PLMETA[pid].names[plv-1])+' — практика глубже на '+((plv-1)*20)+'%</div>':'')+'</div></div>'+
+  '<div class="runhead"><span class="ric" aria-hidden="true">'+ic(p.icon,26)+'</span><div><h2>'+esc(p.n)+'</h2><p>'+esc(PRAC_DESC[pid]||p.d)+'</p>'+feedLine+(plv>1?'<div class="small" style="margin-top:3px;color:var(--gold)">✦ Уровень '+plv+' · '+esc(PLMETA[pid].names[plv-1])+' — практика глубже на '+((plv-1)*20)+'%</div>':'')+(function(){const ln=Object.keys(LP2PRAC).find(k=>LP2PRAC[k]===pid);if(!ln)return '';const L=LESSONS.find(x=>x.n===+ln);return '<div style="margin-top:7px"><button class="btn ghost sm" data-act="lesson" data-n="'+ln+'">📖 Теория: '+esc(L?L.t:'урок')+'</button></div>';})()+'</div></div>'+
   banner+plan+stanceCard+
   '<div id="runSlot">'+mWidgetHTML('before','Как ты сейчас? (до практики)','Оцени честно — это точка отсчёта. После практики сравним: разница и покажет эффект.')+
   '<div style="margin-top:14px" class="row"><button class="btn gold block" id="mwStart" disabled>'+ic('play',18)+'Начать практику</button></div></div></div>';
@@ -2909,7 +2909,7 @@ const LESSONS=[
 {h:'Среда решает',t:'Книга на подушке побеждает силу воли. Убери лишнее, поставь нужное на путь — ритуал станет тропинкой.'}],quiz:[
 {q:'Сила какой формулировки больше?',a:'«Я — человек, который…»',o:['«Я хочу…»','«Я — человек, который…»','«Надо бы…»']},
 {q:'Implementation intention — это…',a:'«когда X, тогда Y»',o:['«когда X, тогда Y»','дневник','таймер']},
-{q:'Как сделать ритуал устойчивым?',a:'Привязать к якорю и подготовить среду',o:['Держаться на силе воли','Привязать к якорю и подготовить среду','Менять каждую неделю']}]}
+{q:'Как сделать ритуал устойчивым?',a:'Привязать к якорю и подготовить среду',o:['Держаться на силе воли','Привязать к якорю и подготовить среду','Менять каждую неделю']}]},{n:6,t:'Страх — это топливо',sub:'как превратить волнение перед выступлением в силу',steps:[{h:'Почему мы боимся сцены',t:'Страх и возбуждение физиологически почти одно и то же: учащённый пульс, сухость во рту, адреналин. Разница лишь в ярлыке, который вы вешаете. Спортсмены и спикеры называют это «предстартовым состоянием» — и используют его.'},{h:'Приём переименования',t:'Перед выходом скажите вслух: «Я возбуждён», а не «я боюсь». Ярлык меняет трактовку телесных сигналов, и мозг начинает искать подтверждения новой интерпретации. Тело одно, а историй про него много — выбор за вами.'},{h:'Портал за две минуты',t:'Практика «Портал»: дыхание 4-7-8 и образ успешного выхода. Тело получает сигнал: это не угроза, а разгон. Страх не исчезает — он загорается нужным светом и становится топливом.'}],quiz:[{q:'Ты выходишь на сцену: пульс 110, сухость во рту. Что говорит физиология?',a:'Это возбуждение — разница лишь в ярлыке',o:['Это страх — он мешает','Это возбуждение — разница лишь в ярлыке','Это усталость — нужно лечь','Это просто кофе']}]}
 ];
 
 /* ============ games: hub ============ */
@@ -3213,14 +3213,14 @@ VIEWS['games:flash']={html(){
     const b=e.target.closest('.opt');if(!b||f.locked)return;
     const t=TERMS.find(x=>x.id===f.q[f.i]);
     const ok=b.dataset.id===t.id;
-    f.locked=true;f.ans++;if(ok){f.corr++;f.streak=(f.streak||0)+1;}else f.streak=0;
+    f.locked=true;f.ans++;if(ok){f.corr++;f.streak=(f.streak||0)+1;}else{f.streak=0;f.rq=f.rq||{};if((f.rq[t.id]||0)<2){f.rq[t.id]=(f.rq[t.id]||0)+1;f.q.push(t.id);}}
     sm2(S.srs[t.id]=S.srs[t.id]||{reps:0,iv:0,ease:2.5,due:0},ok?2:0);
     f.xp+=ok?3:0;
     b.classList.add(ok?'ok':'bad');
     if(!ok){b.classList.remove('ok');scope.querySelectorAll('.opt').forEach(o=>{if(o.dataset.id===t.id)o.classList.add('ok');});}
     sfx(ok?'right':'wrong');
     const fb=scope.querySelector('#flQzFb');
-    fb.textContent=(ok?'Верно! +3 XP':'Мимо. Правильно: '+t.term)+'. Переход к следующей…';
+    fb.textContent=(ok?'Верно! +3 XP':'Мимо. Правильно: '+t.term)+'. '+(f.rq&&f.rq[t.id]?'Карточка вернётся в конец сессии — разберём ещё раз. ':'')+'Переход к следующей…';
     fb.style.color=ok?'var(--ok)':'var(--bad)';
     setTimeout(()=>{f.locked=false;next();},900);
   });
@@ -3231,7 +3231,7 @@ VIEWS['games:flash']={html(){
   });
   function answer(q){
     const t=TERMS.find(x=>x.id===f.q[f.i]);
-    f.locked=true;f.ans++;if(q>0)f.corr++;
+    f.locked=true;f.ans++;if(q>0){f.corr++;}else{f.rq=f.rq||{};if((f.rq[t.id]||0)<2){f.rq[t.id]=(f.rq[t.id]||0)+1;f.q.push(t.id);}}
     sm2(S.srs[t.id]=S.srs[t.id]||{reps:0,iv:0,ease:2.5,due:0},q);
     const gain=[0,1,2,3][q];f.xp+=gain;
     sfx(q===0?'wrong':'right');
