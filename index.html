@@ -1127,7 +1127,7 @@ function loadState(){
     S.journal.forEach(j=>{if(typeof j.note!=='string')j.note='';if(!j.id)j.id='j'+Date.now()+ri(999);});
     S.meas=S.meas.filter(m=>m&&Array.isArray(m.before)&&Array.isArray(m.after)).slice(-400);
     if(S.streak==null)S.streak=0;if(S.xp==null)S.xp=0;
-    if(typeof S.dust!=='number'||S.dust<0)S.dust=0;if(typeof S.fzc!=='number'||S.fzc<0)S.fzc=0;if(typeof S.guardName!=='string')S.guardName='';if(typeof S.spreadDay!=='string')S.spreadDay='';
+    if(typeof S.dust!=='number'||S.dust<0)S.dust=0;if(typeof S.fzc!=='number'||S.fzc<0)S.fzc=0;if(!S.bosses)S.bosses={};if(typeof S.guardName!=='string')S.guardName='';if(typeof S.spreadDay!=='string')S.spreadDay='';
     const dc=defS().coc;
     if(!S.coc||typeof S.coc!=='object'||Array.isArray(S.coc))S.coc=dc;
     else{S.coc=Object.assign(dc,S.coc);if(!Array.isArray(S.coc.skins)||!S.coc.skins.length)S.coc.skins=[0];if(typeof S.coc.feed!=='object'||!S.coc.feed)S.coc.feed={};S.coc.molt=Math.max(0,S.coc.molt|0);S.coc.hi=Math.max(0,S.coc.hi|0);S.coc.skin=Math.max(0,S.coc.skin|0);if(typeof S.coc.name!=='string')S.coc.name='';}
@@ -1684,8 +1684,10 @@ VIEWS['practice:portals']={html(){
     const cols={breath:'#4cc9f0',gaze:'#c9a7ff',hold:'#ffc857',scan:'#4ade80',stage:'#ff5da2'};
     const descs={breath:'Дыхание 4-7-8: вдох 4 — задержка 7 — выдох 8. Задержка только в зоне комфорта, минимум 6 циклов.',gaze:'Взгляд-стержень: устойчивость внимания и ясность.',hold:'Полка: собранность без усилия — учись держать паузу.',scan:'Скан тела: язык тела — услышать, где зажим.',stage:'Предсценический портал: 90 секунд дыхания 4-8 + 30 секунд намерения. Перед выступлением, экзаменом, сложным разговором.'};
     const learned=!!(S.tut||{})[p.id];
+    const bo=BOSSES[p.id],bopen=bo&&bossUnlocked(p.id),bwn=bo?((S.bosses||{})[p.id]||{}).w:0;
     return '<div class="portalwrap"><button class="portal" style="--pc:'+cols[p.id]+'" data-act="prgo" data-id="'+p.id+'"><span class="ic" aria-hidden="true">'+ic(p.icon,24)+'</span><span style="flex:1"><h3>'+esc(p.n)+(learned?'':' <span class="small" style="color:#e9b451;font-size:10px">· не изучено</span>')+'</h3><p>'+esc(descs[p.id]||p.d)+'</p></span><span class="arr">'+ic('fwd',18)+'</span></button>'+
-    '<button class="ptut'+(learned?' done':'')+'" data-act="tutgo" data-id="'+p.id+'" aria-label="Посвящение: '+esc(p.n)+'" title="'+(learned?'Посвящение пройдено':'Пройти посвящение')+'">'+ic(learned?'check':'grad',18)+'</button></div>';
+    '<button class="ptut'+(learned?' done':'')+'" data-act="tutgo" data-id="'+p.id+'" aria-label="Посвящение: '+esc(p.n)+'" title="'+(learned?'Посвящение пройдено':'Пройти посвящение')+'">'+ic(learned?'check':'grad',18)+'</button>'+
+    (bo?'<button class="ptut'+(bwn?' done':'')+(bopen?' bossopen':'')+'" data-act="bossgo" data-id="'+p.id+'" aria-label="Босс «'+esc(bo.n)+'»'+(bwn?', повержен раз: '+bwn:'')+'" title="'+(bwn?'Босс «'+esc(bo.n)+'» повержен ✦ раз: '+bwn:(bopen?'Босс «'+esc(bo.n)+'» проснулся — '+esc(bo.rule):'Босс «'+esc(bo.n)+'» спит: ещё '+(bossNeed(p.id)-pracCount(p.id))+' практик «'+esc(p.n)+'»'))+'">⚔</button>':'')+'</div>';
   }).join('')+'</div></div>';
 }};
 /* ============ practice:power — уровни и способности практик ============ */
@@ -1706,7 +1708,7 @@ VIEWS['practice:power']={html(){
   '</div>';
 },bind(){}};
 /* ============ practice:run ============ */
-let RUN=null,RUNMODE=null,STANCE=false;
+let RUN=null,RUNMODE=null,STANCE=false,BOSSPID=null;
 const BUBTXT=['а вдруг…','потом…','я не успею','все видят','зачем я это…','а помнишь…','да ладно…','опять об этом','не сейчас','а если не выйдет'];
 function stopRun(){if(RUN&&RUN.stop){try{RUN.stop();}catch(e){}}RUN=null;}
 const PRAC_DESC={
@@ -1761,6 +1763,24 @@ const RUNSCRIPT={
   endSummary:s=>s.intent?('Намерение: «'+s.intent+'». Иди в действие ✦'):('Портал собран. В следующий раз добавь намерение одним словом.')
  }
 };
+/* ============ ЭТАП 3 · БОССЫ-СТРАхи: пробуждаются после 3+ практик того же типа ============ */
+const BOSSES={
+ breath:{n:'Удушение',why:'Задержка дыхания длиннее на 4 секунды — 11. Кокон проверяет твоё доверие.',rule:'Победа: пройти все циклы, не нажав «Пауза» ни разу'},
+ gaze:{n:'Рассеяние',why:'Духи-помехи атакуют вдвое чаще. Внимание — в осаде.',rule:'Победа: отбить 5 атак — тапай духов'},
+ hold:{n:'Гроза',why:'Импульсы сыплются волнами в ритме. Не дай себе унестись.',rule:'Победа: поймать 8 импульсов'},
+ scan:{n:'Онемение',why:'Зоны сканируются вперемешку, а одна — замолкает.',rule:'Победа: заметить немую зону и отпустить зажим именно там'},
+ stage:{n:'Стыд',why:'Фаза дискомфорта дольше, а поза силы не даёт согнуться.',rule:'Победа: войти в позе силы и завершить портал с намерением'}
+};
+function bossNeed(pid){return (BOSSES[pid]||{}).need||3;}
+function bossUnlocked(pid){try{return pracCount(pid)>=bossNeed(pid);}catch(e){return false;}}
+function bossResult(pid,stats){
+ if(pid==='breath')return !(stats.pauses>0);
+ if(pid==='gaze')return (stats.caught||0)>=5;
+ if(pid==='hold')return (stats.reps||0)>=8;
+ if(pid==='scan')return !!stats.bossHit;
+ if(pid==='stage')return !!(stats.stance&&String(stats.intent||'').trim());
+ return false;
+}
 /* ============ интерактивные уроки практик (аудит: двойной язык + разжеванная техника) ============ */
 const TUT={
 breath:{
@@ -1916,7 +1936,7 @@ VIEWS['practice:run']={html(pid){
   scope.querySelector('#mwStart').addEventListener('click',()=>{
     if(!measDraft.before)return;
     sfx('tap');
-    if(pid==='breath')openModes(slot,pid);else startPractice(pid,slot);
+    if(pid==='breath'&&!BOSSPID)openModes(slot,pid);else startPractice(pid,slot);
   });
   const stB=scope.querySelector('#stanceBtn');
   if(stB)stB.addEventListener('click',()=>{sfx('tap');stanceModal(slot);});
@@ -1955,8 +1975,19 @@ function startPractice(pid,slot,mode){
   RUNMODE=mode||null;
   const vac=RUNMODE==='vac';
   const VAC_CAP=1200;
+  const boss=(BOSSPID===pid)?BOSSPID:null;
+  if(boss&&!(boss==='stage'&&!STANCE))BOSSPID=null;
+  if(boss==='stage'&&!STANCE){
+    toast('🗿 Боссу «Стыд» сдаются только в позе силы — встань',{icon:'spark'});
+    stanceModal(slot);
+    const sv=setInterval(()=>{if(STANCE){clearInterval(sv);startPractice(pid,slot);}},400);
+    setTimeout(()=>clearInterval(sv),120000);
+  }
+  const deadIdx=boss==='scan'?ri(5):-1;
   let total=vac?30:(RUNMODE==='bal'?90:RUNMODE==='dis'?96:Math.round(rs.total*(1+0.2*(pl-1))));
+  if(boss==='breath')total=138;
   const phases=(vac||RUNMODE==='bal'||RUNMODE==='dis')?[{t:'breath',dur:total}]:rs.phases(total);
+  if(boss==='stage'&&phases.length>1)phases[phases.length-1].dur+=15;
   let stNow=false;
   if(pid==='stage'&&STANCE){stNow=true;STANCE=false;total+=30;phases[0].dur+=30;}
   let BCFG;
@@ -1964,12 +1995,15 @@ function startPractice(pid,slot,mode){
   else if(RUNMODE==='bal')BCFG={dur:10,cfg:{inP:.5,holdP:0,outP:.5,dur:10},lbl:c=>'Цикл '+Math.min(c,9)+'/9 · вдох 5 — выдох 5'};
   else if(RUNMODE==='dis')BCFG={dur:8,cfg:{inP:.75,holdP:0,outP:.25,dur:8},lbl:c=>'Цикл '+Math.min(c,12)+'/12 · вдох 6 — выдох 2'};
   else if(vac)BCFG={dur:12,cfg:{inP:.5,holdP:0,outP:.5,dur:12},lbl:c=>'Отдых · отрезок '+(stats.segs+1)};
+  else if(boss==='breath')BCFG={dur:23,cfg:{inP:4/23,holdP:11/23,outP:8/23,dur:23},lbl:c=>'Цикл '+Math.min(c,6)+'/6 · вдох 4 — задержка 11 — выдох 8'};
   else BCFG={dur:19,cfg:{inP:4/19,holdP:7/19,outP:8/19,dur:19},lbl:c=>'Цикл '+Math.min(c,6)+'/6 · вдох 4 — задержка 7 — выдох 8'};
   const interHTML=rs.interact==='intend'
     ?'<div class="row" id="runIntWrap" style="margin-top:10px;display:none"><input id="runInt" maxlength="24" placeholder="Намерение одним словом…" style="flex:1;background:rgba(255,255,255,.06);border:1px solid rgba(139,123,255,.4);border-radius:10px;color:#fff;padding:10px 12px;font-size:14px;outline:none"><button class="btn mint" id="runIntOk">'+ic('check',15)+'Задать</button></div>'
     :rs.interact?'<button class="btn mint block" id="runAct" style="margin-top:10px">'+ic('target',16)+ACT_LABEL[rs.interact]+' · 0</button>':'';
   const plv=pracLevel(pid);
-  const GH=(plv>=2&&pid==='hold')?{first:6000,every:18000,life:2600}:(plv>=2&&pid==='gaze')?{first:10000,every:25000,life:2600}:null;
+  let GH=(plv>=2&&pid==='hold')?{first:6000,every:18000,life:2600}:(plv>=2&&pid==='gaze')?{first:10000,every:25000,life:2600}:null;
+  if(boss==='gaze')GH={first:2600,every:4200,life:2600};
+  if(boss==='hold')GH={first:2200,every:5200,life:2600};
   slot.innerHTML='<div class="stagewrap" style="position:relative">'+
     (pid==='stage'?'<div class="warnbox">'+ic('info',16)+'<span>Если кружится голова — дыши как обычно. Пауза в любой момент.</span></div>':'')+
     (vac?'<div class="warnbox">'+ic('info',16)+'<span>Прогрессивный отдых: отрезок закончится — кокон сам возьмёт +30 секунд, если стало легко. Всплывают мысли-пузыри — нажми, чтобы отпустить. Можно завершить в любой момент.</span></div>':'')+
@@ -1984,10 +2018,10 @@ function startPractice(pid,slot,mode){
     '<div class="runbar"><button class="btn ghost" id="runPause">'+ic('pause',16)+'Пауза</button><button class="btn violet" id="runEnd" style="background:linear-gradient(120deg,#9b5df6,#ff5da2);color:#fff">'+ic('stop',15)+'Завершить</button></div></div>';
   const cv=slot.querySelector('#breatheCanvas'),ctx=cv.getContext('2d');
   const phaseEl=slot.querySelector('#stagePhase'),textEl=slot.querySelector('#stageText'),timerEl=slot.querySelector('#runTimer'),barEl=slot.querySelector('#runBar');
-  const stats={reps:0,intent:'',caught:0,missed:0,segs:0,dualH:0,dualM:0,stance:stNow};
+  const stats={reps:0,intent:'',caught:0,missed:0,segs:0,dualH:0,dualM:0,stance:stNow,boss:boss||null,pauses:0};
   let lastDual=0;
   const actBtn=slot.querySelector('#runAct');
-  if(actBtn)actBtn.addEventListener('click',()=>{stats.reps++;sfx('tap');actBtn.innerHTML=ic('target',16)+ACT_LABEL[rs.interact]+' · '+stats.reps;if(rs.interact==='rep')sfx('xp');});
+  if(actBtn)actBtn.addEventListener('click',()=>{stats.reps++;sfx('tap');actBtn.innerHTML=ic('target',16)+ACT_LABEL[rs.interact]+' · '+stats.reps;if(rs.interact==='rep')sfx('xp');if(boss==='scan'&&loop&&loop._s===deadIdx)stats.bossHit=true;});
   const intOk=slot.querySelector('#runIntOk');
   if(intOk)intOk.addEventListener('click',()=>{
     const v=((slot.querySelector('#runInt')||{}).value||'').trim();
@@ -2046,7 +2080,7 @@ function startPractice(pid,slot,mode){
     }
     raf=requestAnimationFrame(loop);
   }
-  function finish(){stats.total=Math.round(total);cleanup();afterPractice(pid,stats);}
+  function finish(){stats.total=Math.round(total);if(boss)stats.bossWin=bossResult(boss,stats);cleanup();afterPractice(pid,stats);}
   let ghostIv=null;const ghostTo=[],dualTo=[],bubTo=[];
   function bubHud(){const h=slot.querySelector('#ghostHud');if(h)h.textContent='💭 '+stats.caught+(stats.missed?' · скрылись '+stats.missed:'');}
   function dualHud(){const h=slot.querySelector('#dualHud');if(h)h.textContent='🔔 '+stats.dualH+' / '+(stats.dualH+stats.dualM);}
@@ -2095,7 +2129,7 @@ function startPractice(pid,slot,mode){
   if(GH){ghostTo.push(setTimeout(function(){spawnGhost();ghostIv=setInterval(spawnGhost,GH.every);},GH.first));}
   function cleanup(){if(raf)cancelAnimationFrame(raf);raf=null;if(ghostIv)clearInterval(ghostIv);ghostTo.forEach(t=>clearTimeout(t));ghostTo.length=0;dualTo.forEach(t=>clearTimeout(t));bubTo.forEach(t=>clearTimeout(t));}
   slot.querySelector('#runPause').addEventListener('click',function(){
-    paused=!paused;sfx('tap');
+    paused=!paused;if(paused&&boss)stats.pauses++;sfx('tap');
     this.innerHTML=paused?ic('play',16)+'Продолжить':ic('pause',16)+'Пауза';
   });
   slot.querySelector('#runEnd').addEventListener('click',()=>{sfx('tap');cleanup();stats.total=Math.round(total);afterPractice(pid,stats);});
@@ -2134,6 +2168,8 @@ function afterPractice(pid,stats){
       if((stats.caught||0)>0&&(stats.missed||0)===0)gain+=rm<1?2:5;
     }
     if(stats.stance)gain+=3;
+    let bossWin=false;
+    if(stats.boss){bossWin=bossResult(stats.boss,stats);if(bossWin){S.dust=(S.dust||0)+50;if(!S.bosses)S.bosses={};S.bosses[stats.boss]={w:(((S.bosses||{})[stats.boss]||{}).w||0)+1,t:Date.now()};}gain=bossWin?gain+8:2;}
     const plv1=pracLevel(pid);
     if(plv1>=5)gain=Math.round(gain*1.5);
     if(plv1>plv0)gain+=12*plv1;
@@ -2145,7 +2181,7 @@ function afterPractice(pid,stats){
     setTimeout(()=>{try{cocPost();}catch(e){}},900);
     if(plv1>plv0){const pm=PLMETA[pid];setTimeout(()=>{sfx('ach');toast('✦ Практика «'+PRACMAP[pid].n+'» — уровень '+plv1+' «'+pm.names[plv1-1]+'»! '+pm.ab[plv1-1]+'. +'+(12*plv1)+' XP к награде.');},700);}
     if(gsum1>gsum0){const gr=guardRank(gsum1);setTimeout(()=>{sfx('ach');toast('🌟 Дух-хранитель эволюционировал: «'+gr.n+'». Смотри в «Силе практик».');},1900);}
-    go('practice','done',{pid:pid,delta:d,gain:gain,st:stats,lvl:plv1>plv0?plv1:0,rt:rm<1?'Сегодня это '+((nB)+1)+'-я практика за день — опыт ×'+rm+'. Падение честное: ценность — в глубине, а не в количестве.':''},false);
+    go('practice','done',{pid:pid,delta:d,gain:gain,st:stats,boss:stats.boss||null,bw:!!bossWin,lvl:plv1>plv0?plv1:0,rt:rm<1?'Сегодня это '+((nB)+1)+'-я практика за день — опыт ×'+rm+'. Падение честное: ценность — в глубине, а не в количестве.':''},false);
   });
 }
 VIEWS['practice:done']={html(param){
@@ -2163,7 +2199,7 @@ VIEWS['practice:done']={html(param){
   '<div style="font-size:52px;line-height:1" aria-hidden="true">'+(d>0?'✦':d<0?'◐':'◑')+'</div>'+
   '<h2 style="font-family:var(--disp);font-size:26px;margin-top:8px">Практика «'+esc(p.n)+'» завершена</h2>'+
   '<div class="mut small" style="margin-top:4px">Замер сохранён. Энергия: до → после</div>'+
-  statLine+ghLine+vacLine+dualLine+stanceLine+
+  (param&&param.boss?('<div class="small" style="margin-top:8px;line-height:1.5;color:'+(param.bw?'#ffd76a':'#b7a8ff')+'">'+(param.bw?'⚔ Босс «'+esc(((BOSSES[param.boss]||{}).n)||'')+'» повержен — +50✦ в Казну. Кокон стал крепче ✦':'⚔ Босс «'+esc(((BOSSES[param.boss]||{}).n)||'')+'» отступил — это не наказание, а пауза. Он подождёт, а ты вернись и попробуй снова')+'</div>'):'')+statLine+ghLine+vacLine+dualLine+stanceLine+
   '<div class="deltabox '+cls+'">'+ic(d>0?'bolt':d<0?'wave':'target',18)+'<span>'+esc(txt)+'</span></div>'+
   (param&&param.lvl&&PLMETA[param.pid]?'<div class="card" style="margin-top:12px;border-color:rgba(255,200,87,.5);text-align:left"><b style="color:var(--gold)">✦ Уровень '+param.lvl+' · '+esc(PLMETA[param.pid].names[param.lvl-1])+'</b><div class="small mut" style="margin-top:3px">'+esc(PLMETA[param.pid].ab[param.lvl-1])+' — механика практики уже обновлена.</div></div>':'')+
   '<div class="row" style="margin-top:20px"><button class="btn gold" data-act="xpgain" data-n="'+(param.gain||10)+'">'+ic('spark',16)+'Забрать +'+(param.gain||10)+' XP</button></div>'+
@@ -2179,8 +2215,12 @@ VIEWS['practice:done']={html(param){
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;
   const a=b.dataset.act;
-  if(a==='prgo'){sfx('tap');go('practice','run',b.dataset.id);}
+  if(a==='prgo'){sfx('tap');BOSSPID=null;go('practice','run',b.dataset.id);}
   else if(a==='tutgo'){sfx('tap');go('practice','tut',b.dataset.id);}
+  else if(a==='bossgo'){const bpid=b.dataset.id,boc=BOSSES[bpid];if(!boc)return;
+   if(!bossUnlocked(bpid)){sfx('wrong');return toast('⚔ Босс «'+boc.n+'» спит: ещё '+(bossNeed(bpid)-pracCount(bpid))+' '+(bossNeed(bpid)-pracCount(bpid)===1?'практика':'практики')+' «'+PRACMAP[bpid].n+'» — и он проснётся',{icon:'spark'});}
+   BOSSPID=bpid;sfx('breathUp');toast('⚔ Босс «'+boc.n+'» пробуждается · '+boc.rule,{icon:'spark'});
+   go('practice','run',bpid);}
   else if(a==='goportals'){go('practice','portals');}
   else if(a==='gohome'){go('practice','home',null,false);}
   else if(a==='iching'){go('practice','iching',{n:S.dayHex,q:'',rr:0,anim:true});}
