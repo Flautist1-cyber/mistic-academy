@@ -1864,6 +1864,16 @@ function groveAdd(code){
   save();return{ok:true,n:o.n.trim().slice(0,16)};
 }
 function groveList(){try{return Object.values(S.grove||{}).sort((a,b)=>(b.t||0)-(a.t||0));}catch(e){return [];}}
+function groveSync(){
+  const url='https://raw.githubusercontent.com/Flautist1-cyber/mistic-academy/main/tg_state.json?t='+Date.now();
+  return fetch(url).then(r=>r.json()).then(j=>{
+    let n=0;const g=(j&&j.grove)||{};
+    for(const k in g){const e=g[k];if(e&&e.code&&groveAdd(e.code).ok)n++;}
+    save();render();
+    toast(n?('☁ Роща обновлена: +'+n+' код(ов) от бота'):'☁ Новых кодов в роще нет',{icon:'users'});
+    return n;
+  }).catch(()=>{toast('Роща online молчит — попробуй позже',{icon:'info'});return 0;});
+}
 function groveHTML(){
   try{
     const fr=groveList();
@@ -1876,7 +1886,7 @@ function groveHTML(){
       return '<div style="margin-top:10px"><div class="row" style="justify-content:space-between"><b style="font-size:14px">'+esc(f.n)+(fresh?'':' <span class="small dim">· код от '+esc(f.d)+'</span>')+'</b><span class="small" style="color:'+(flame>=7?'var(--gold)':'var(--ok)')+'">🔥 '+flame+' дн'+(flame>=7?' · пакт 7🌲':'')+'</span></div>'+
       '<div class="small mut" style="margin-top:2px">кокон — стадия '+f.hi+' · практик сегодня '+f.p+' · гексаграмм '+f.hx+'</div></div>';
     }).join(''):'<div class="small mut" style="margin-top:8px">Роща пуста — позови друга: отправь ему свой код, а он пришлёт свой. Без сервера — код и есть письмо.</div>')+
-    '<div class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn ghost" id="grExport">'+ic('users',15)+'Мой код</button><button class="btn ghost" id="grImport">📨 Код друга</button></div>'+
+    '<div class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn ghost" id="grExport">'+ic('users',15)+'Мой код</button><button class="btn ghost" id="grImport">📨 Код друга</button><button class="btn ghost" id="grSync">☁ Обновить</button></div>'+
     (pacted?'<div class="small" style="margin-top:8px;color:var(--gold)">Пакты по 7 дней закрыты: '+pacted+' — роща помнит.</div>':'')+
     '</section>';
   }catch(e){return '';}
@@ -3249,9 +3259,10 @@ VIEWS['deck:home']={html(){
 },bind(param,scope){
   let cat='все';
   const grE=scope.querySelector('#grExport');
-  if(grE)grE.addEventListener('click',()=>{openModal('<div class="mhead"><span class="mic">🌲</span><div><h3 id="modalTitle">Твой код рощи</h3><p>Отправь его другу — и ты появишься в его роще.</p></div></div><textarea id="grOut" readonly style="width:100%;min-height:80px;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:10px;font-size:12px;word-break:break-all">'+groveEncode(grovePack())+'</textarea><div class="row" style="margin-top:10px"><button class="btn mint block" id="grCopy">📋 Скопировать</button></div>',{onOpen(md){md.querySelector('#grCopy').addEventListener('click',()=>{const ta=md.querySelector('#grOut');ta.select();try{document.execCommand('copy');toast('Код скопирован ✦',{icon:'check'});}catch(e){toast('Выдели код и скопируй вручную',{icon:'info'});}});}});});
+  if(grE)grE.addEventListener('click',()=>{openModal('<div class="mhead"><span class="mic">🌲</span><div><h3 id="modalTitle">Твой код рощи</h3><p>Скопируй и отправь другу — или боту @MisticAcademyBot: код попадёт в общую Рощу Академии, и тебя увидят все.</p></div></div><textarea id="grOut" readonly style="width:100%;min-height:80px;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:10px;font-size:12px;word-break:break-all">'+groveEncode(grovePack())+'</textarea><div class="row" style="margin-top:10px"><button class="btn mint block" id="grCopy">📋 Скопировать</button></div>',{onOpen(md){md.querySelector('#grCopy').addEventListener('click',()=>{const ta=md.querySelector('#grOut');ta.select();try{document.execCommand('copy');toast('Код скопирован ✦',{icon:'check'});}catch(e){toast('Выдели код и скопируй вручную',{icon:'info'});}});}});});
   const grI=scope.querySelector('#grImport');
   if(grI)grI.addEventListener('click',()=>{openModal('<div class="mhead"><span class="mic">🌲</span><div><h3 id="modalTitle">Код друга</h3><p>Вставь код — и его кокон появится в роще.</p></div></div><textarea id="grIn" placeholder="Вставь код…» style="width:100%;min-height:80px;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:10px;font-size:12px"></textarea><div class="row" style="margin-top:10px"><button class="btn gold block" id="grAdd">Добавить в рощу</button></div>',{onOpen(md){md.querySelector('#grAdd').addEventListener('click',()=>{const r=groveAdd(md.querySelector('#grIn').value);if(r.ok){closeModal();toast('🌲 '+r.n+' теперь в роще',{icon:'users'});render();}else toast(r.why,{icon:'info'});});}});});
+  const gs=scope.querySelector('#grSync');if(gs)gs.addEventListener('click',()=>{sfx('tap');gs.disabled=true;gs.textContent='☁ …';groveSync().then(()=>{const g2=scope.querySelector('#grSync');if(g2){g2.disabled=false;g2.textContent='☁ Обновить';}});});
   const list=scope.querySelector('#dList');
   function status(t){
     if(S.known.includes(t.id))return {n:'знакомый',c:'var(--ok)'};

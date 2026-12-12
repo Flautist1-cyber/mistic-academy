@@ -5,7 +5,7 @@
 о практике в 20:00 по Москве (не чаще одного раза в сутки).
 Состояние живёт в tg_state.json; workflow коммитит его обратно в репозиторий.
 """
-import json, os, sys, urllib.request, urllib.parse
+import json, os, sys, re, time, urllib.request, urllib.parse
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
@@ -75,6 +75,14 @@ def main():
             elif txt.startswith("/wake"):
                 state["optout"] = [c for c in state["optout"] if c != cid]
                 api("sendMessage", chat_id=cid, text="\u2726 С возвращением. Вечерний ритуал снова на месте.")
+            else:
+                # Роща online: код-пакет из приложения → общий store (tg_state.json)
+                body = m["text"].strip()
+                if re.match(r"^[A-Za-z0-9+/]{24,}={0,2}$", body):
+                    g = state.setdefault("grove", {})
+                    g[str(cid)] = {"code": body[:400], "t": int(time.time())}
+                    api("sendMessage", chat_id=cid,
+                        text="\U0001F332 Код рощи принят. Открой Рощу в Академии и нажми «Обновить» — и ты там.")
     except Exception as e:
         print("getUpdates/send error:", e)
     # 2) вечернее напоминание (один раз в сутки, после 20:00 МСК)
