@@ -2887,7 +2887,9 @@ VIEWS['games:home']={html(){
   const known=S.known.length;
   const TAGN={memory:'память',logic:'логика',reaction:'реакция',knowledge:'знание',exploration:'исследование',mixed:'микс'};
   const BLITZ=[
-   {sub:'echo',ic:'spirit',c:'#b7a8ff',n:'Эхо духов',d:'Запомни последовательность духов и повтори',tag:'реакция',rec:S.echoBest?('рекорд '+S.echoBest):''},
+   {sub:'echo',ic:'spirit',c:'#b7a8ff',n:'Эхо практик',d:'Каждый раунд — ритм одной практики: запомни и повтори',tag:'реакция',rec:S.echoBest?('рекорд '+S.echoBest):''},
+   {sub:'riddle',ic:'spark',c:'#c9a7ff',n:'Уликователь практик',d:'Загадки о практиках — угадай, кто есть кто',tag:'знание',rec:''},
+   {sub:'dungeon',ic:'moon',c:'#ff5da2',n:'Подземелье практик',d:'5 залов — 5 практик: сердца, лут, эффекты',tag:'знания',rec:''},
    {sub:'match',ic:'link',c:'#ffc857',n:'Нити судеб',d:'Соедини пары понятий на время',tag:'логика',rec:''},
    {sub:'flash',ic:'bolt',c:'#4cc9f0',n:'Ритуал памяти',d:'Быстрые карточки за одну минуту',tag:'память',rec:''},
    {sub:'test',ic:'grad',c:'#ff5da2',n:'Испытание знания',d:'10 вопросов — проверь твёрдость знания',tag:'знание',rec:''}
@@ -2963,8 +2965,9 @@ function egDim(on){($$('#screen .echoBtn')||[]).forEach(x=>{x.style.opacity=on?'
 function egFlash(k,ms){const b=($$('#screen .echoBtn')||[]).find(x=>x.dataset.id===k);if(!b)return;b.style.transition='transform .1s,box-shadow .1s';b.style.transform='scale(1.14)';b.style.boxShadow='0 0 20px '+EGC[k];EG.timers.push(setTimeout(()=>{b.style.transform='';b.style.boxShadow='';},ms||320));}
 function egNext(){
  egStop();EG.round++;EG.i=0;EG.input=false;egDim(true);
+ const eP=PRACS[(EG.round-1)%PRACS.length];
  EG.seq.push(CONCEPT_KEYS[Math.floor(Math.random()*CONCEPT_KEYS.length)]);
- const st=$('#echoStatus');if(st)st.textContent='Раунд '+EG.round+': смотри последовательность ('+EG.seq.length+')…';
+ const st=$('#echoStatus');if(st)st.textContent='Раунд '+EG.round+' — эхо практики «'+eP.n+'»: смотри ('+EG.seq.length+')…';
  EG.seq.forEach((kk,i)=>{EG.timers.push(setTimeout(()=>egFlash(kk,340),400+i*560));});
  EG.timers.push(setTimeout(()=>{EG.input=true;egDim(false);const s2=$('#echoStatus');if(s2)s2.textContent='Твоя очередь: повтори '+EG.seq.length+' духов';},400+EG.seq.length*560));
 }
@@ -2998,9 +3001,74 @@ function buildSession(free){
 function previewIv(id,q){const c=Object.assign({},S.srs[id]||{reps:0,iv:0,ease:2.5});sm2(c,q);
   if(c.iv===0)return 'через 10 мин';if(c.iv===1)return 'завтра';return 'через '+c.iv+' дн';}
 /* ============ spirits ============ */
+/* ============ games:riddle — Уликователь практик ============ */
+const RID=[
+ {p:'breath',q:'Я — самый быстрый способ успокоиться: счёт на 4, задержка на 7, выход на 8. Кто я?'},
+ {p:'gaze',q:'Я — стержень внимания: держишь взгляд — держишь ясность. Учу ум не распыляться. Кто я?'},
+ {p:'hold',q:'Я — собранность без усилия: полка, где всё на месте, включая тебя. Кто я?'},
+ {p:'scan',q:'Я — язык тела: слышу сигналы изнутри до того, как они вырвутся наружу. Кто я?'},
+ {p:'stage',q:'Я — две минуты перед выходом: превращаю страх в портал. Кто я?'}
+];
+const RD={qs:[],i:0,hearts:3,done:false,xp:0,won:false};
+function rdBuild(){
+  const rnd=svRng(svSeed()+7);
+  const idx=[0,1,2,3,4];
+  for(let i=4;i>0;i--){const j=Math.floor(rnd()*(i+1));const t=idx[i];idx[i]=idx[j];idx[j]=t;}
+  RD.qs=idx.slice(0,3).map(i=>RID[i]);RD.i=0;RD.hearts=3;RD.done=false;RD.xp=0;RD.won=false;
+}
+VIEWS['games:riddle']={html(){
+  if(!RD.qs.length)rdBuild();
+  if(RD.done){
+    return '<div class="view stagger">'+backBtn('К играм')+
+    '<section class="hero"><div class="hi">🔮 Уликователь практик</div><div class="date">'+(RD.won?'Все три уликаны!':'Оракул смолк…')+'</div></section>'+
+    '<section class="card" style="margin-top:12px">'+(RD.won?'<b style="color:#4ade80">✨ +'+RD.xp+' XP</b>':'<b style="color:#ff5d7a">Сердца кончились</b>')+
+    '<div class="small mut" style="margin-top:8px">Что загадывала оракульня:</div>'+
+    RID.map(r=>'<div class="small" style="margin-top:8px"><b>'+esc(PRACMAP[r.p].n)+'</b> — '+esc(PRACMAP[r.p].d)+'</div>').join('')+
+    '<div class="row" style="margin-top:10px"><button class="btn gold sm" data-act="riddlestart">Сыграть ещё</button><button class="btn vio sm" data-act="gopractice">К практике</button></div></section></div>';
+  }
+  const q=RD.qs[RD.i];
+  return '<div class="view stagger">'+backBtn('К играм')+
+  '<section class="hero"><div class="hi">🔮 Уликователь практик</div><div class="date">загадка '+(RD.i+1)+'/'+RD.qs.length+' · сердца: '+'♥'.repeat(Math.max(0,RD.hearts))+'</div></section>'+
+  '<section class="card" style="margin-top:12px"><div style="font-size:16px;line-height:1.55">'+esc(q.q)+'</div>'+
+  '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px">'+
+  PRACS.map(p=>'<button class="btn ghost" data-act="riddlepick" data-id="'+p.id+'">'+esc(p.n)+'</button>').join('')+
+  '</div><div class="small dim" style="margin-top:10px">Ошибка — минус сердце. Три загадки — три практики.</div></section></div>';
+}};
+/* ============ games:dungeon — Подземелье практик ============ */
+const DUN=[
+ {p:'breath',sit:'Зал 1. Перед сном тревога, мысли крутятся как белки в колесе. Тело не выключается. Что сделаешь?',opts:['Дыхание 4-7-8 — удлинённый выдох','Листать ленту ещё 20 минут','Считать овец до трёх часов ночи'],ok:0,eff:'Эффект: длинный выдох включает парасимпатику — тело получает сигнал «отбой».'},
+ {p:'gaze',sit:'Зал 2. Внимание рвётся между десятью вкладками и сотней уведомлений._focus_ потерян. Что сделаешь?',opts:['Взгляд-стержень: одна точка, возвраты — это тренировка','Открыть одиннадцатую вкладку','Ускорить ленту ещё сильнее'],ok:0,eff:'Эффект: фиксированный взгляд качает мышцу возврата — внимание перестаёт распыляться.'},
+ {p:'hold',sit:'Зал 3. Всё рассыпано: задачи, вещи, мысли. Собранность на нуле. Что сделаешь?',opts:['Собрать «Полку»: одна вещь — одно место','Отложить на понедельник','Купить новый органайзер'],ok:0,eff:'Эффект: полка собирает без усилия — порядок снаружи создаёт порядок внутри.'},
+ {p:'scan',sit:'Зал 4. Тело кричит: каменные плечи, сжатая челюсть. Ты «держись». Что сделаешь?',opts:['Скан тела — услышать сигналы изнутри','Держаться силой воли','Выпить ещё кофе'],ok:0,eff:'Эффект: скан слышит тело до срыва — сигналы становятся данными, а не напряжением.'},
+ {p:'stage',sit:'Финальный зал. Выход на сцену через две минуты. Страх сжимает грудную клетку. Что сделаешь?',opts:['Практика «Портал»: две минуты настройки','Готовить речь ещё пятьдесят раз','Запанировать красиво'],ok:0,eff:'Эффект: портал превращает страх в топливо — ты входишь в состояние сцены.'}
+];
+const DN={started:false,i:0,hp:3,dust:0,done:false,won:false,shown:false};
+VIEWS['games:dungeon']={html(){
+  if(!DN.started){
+    return '<div class="view stagger">'+backBtn('К играм')+
+    '<section class="hero"><div class="hi">🗡️ Подземелье практик</div><div class="date">5 залов — 5 практик · 3 сердца · лут: звёздная пыль</div></section>'+
+    '<section class="card" style="margin-top:12px"><div class="small" style="line-height:1.55">В каждом зале — жизненная ситуация. Выбери действие практики — получишь эффект и пыль. Неверный выбор — минус сердце. Пройди все 5 залов — забери XP и лут.</div>'+
+    '<div class="row" style="margin-top:12px"><button class="btn gold" data-act="dungstart">Войти в подземелье</button></div></section></div>';
+  }
+  if(DN.done){
+    return '<div class="view stagger">'+backBtn('К играм')+
+    '<section class="hero"><div class="hi">🗡️ Подземелье практик</div><div class="date">'+(DN.won?'Подземелье пройдено!':'Тьма победила…')+'</div></section>'+
+    '<section class="card" style="margin-top:12px">'+(DN.won?'<b style="color:#4ade80">✨ +20 XP · +'+DN.dust+' пыли</b>':'<b style="color:#ff5d7a">Сердца кончились в зал '+(DN.i+1)+'</b>')+
+    '<div class="small mut" style="margin-top:8px">Чему учит подземелье:</div>'+
+    DUN.map(r=>'<div class="small" style="margin-top:8px"><b>'+esc(PRACMAP[r.p].n)+'</b>: '+esc(r.eff)+'</div>').join('')+
+    '<div class="row" style="margin-top:10px"><button class="btn gold sm" data-act="dungstart">Заново</button><button class="btn vio sm" data-act="gopractice">К практике</button></div></section></div>';
+  }
+  const r=DUN[DN.i];
+  return '<div class="view stagger">'+backBtn('К играм')+
+  '<section class="hero"><div class="hi">🗡️ Зал '+(DN.i+1)+'/'+DUN.length+'</div><div class="date">сердца: '+'♥'.repeat(Math.max(0,DN.hp))+' · пыль: '+DN.dust+'</div></section>'+
+  '<section class="card" style="margin-top:12px"><div style="font-size:15px;line-height:1.55">'+esc(r.sit)+'</div>'+
+  r.opts.map((o,k)=>'<button class="btn ghost" style="width:100%;margin-top:8px;text-align:left" data-act="dungpick" data-k="'+k+'">'+esc(o)+'</button>').join('')+
+  (DN.shown?'<div class="small" style="margin-top:10px;color:#4ade80;line-height:1.45">'+esc(r.eff)+'</div><div class="row" style="margin-top:10px"><button class="btn gold" data-act="dungnext">Глубже →</button></div>':'')+
+  '</section></div>';
+}};
 VIEWS['games:echo']={html(){
  return '<div class="view stagger">'+backBtn('К играм')+
- '<section class="hero"><div class="hi">👻 Эхо духов</div><div class="date">запомни последовательность духов и повтори · рекорд: '+(S.echoBest||0)+' раундов</div></section>'+
+ '<section class="hero"><div class="hi">👻 Эхо практик</div><div class="date">каждый раунд — ритм одной практики: запомни и повтори · рекорд: '+(S.echoBest||0)+' раундов</div></section>'+
  '<section class="card" style="margin-top:12px;text-align:center">'+
  '<div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:10px" id="echoArea">'+
  CONCEPT_KEYS.map(k=>'<button class="echoBtn" data-act="echotap" data-id="'+k+'" aria-label="Дух: '+esc(CONCEPTS[k].n)+'" style="width:74px;height:74px;border-radius:22px;border:2px solid var(--line2);background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.22),transparent 60%),#221c4a;color:'+EGC[k]+';cursor:pointer">'+ic('spirit',28)+'</button>').join('')+
@@ -3918,7 +3986,7 @@ document.addEventListener('click',e=>{
     hexes:()=>go('practice','hexes'),
     conqtoggle:()=>{S.conqOpen=!S.conqOpen;save();sfx('tap');render();},
     echostart:()=>{egStop();EG.seq=[];EG.round=0;const sb=$('#echoStart');if(sb)sb.disabled=true;egNext();},
-    echotap:()=>{if(!EG.input)return;const k=b.dataset.id;egFlash(k,220);if(k===EG.seq[EG.i]){EG.i++;if(EG.i>=EG.seq.length){EG.input=false;const st=$('#echoStatus');if(st)st.textContent='✨ Точно! Духи одобряют…';EG.timers.push(setTimeout(egNext,700));}}else{egOver();}},
+    echotap:()=>{if(!EG.input)return;const k=b.dataset.id;egFlash(k,220);if(k===EG.seq[EG.i]){EG.i++;if(EG.i>=EG.seq.length){EG.input=false;const st=$('#echoStatus');const eP2=PRACS[(EG.round-1)%PRACS.length];if(st)st.textContent='✨ Точно! Ритм «'+eP2.n+'» закреплён.';EG.timers.push(setTimeout(egNext,700));}}else{egOver();}},
     svpick:()=>{const i=+b.dataset.i;const x=SV.tiles[i];if(!x||SV.rev[x.gi]||SV.done)return;if(SV.sel.indexOf(i)>=0){SV.sel=SV.sel.filter(v=>v!==i);}else if(SV.sel.length<3){SV.sel.push(i);}sfx('tap');render();},
     svclear:()=>{SV.sel=[];render();},
     svlink:()=>{if(SV.sel.length!==3||SV.done)return;const gis=[...new Set(SV.sel.map(i=>SV.tiles[i].gi))];
@@ -3926,7 +3994,12 @@ document.addEventListener('click',e=>{
       else{SV.mist++;sfx('bad');SV.sel=[];if(SV.mist>=4){SV.done=true;SV.winXp=0;save();}}
       render();},
     svnew:()=>{svBuild(true);render();},
-    gopractice:()=>go('practice','home'),
+    gopractice:()=>go('practice','home'),gopractice:()=>go('practice','home'),
+    riddlestart:()=>{rdBuild();render();},
+    riddlepick:()=>{if(RD.done)return;const id=b.dataset.id;const q=RD.qs[RD.i];if(id===q.p){sfx('win');RD.xp+=5;RD.i++;if(RD.i>=RD.qs.length){RD.done=true;RD.won=true;awardXP(RD.xp,'Уликователь: '+RD.qs.length+' практик уликано');save();}}else{sfx('bad');RD.hearts--;if(RD.hearts<=0){RD.done=true;save();}}render();},
+    dungstart:()=>{DN.started=true;DN.i=0;DN.hp=3;DN.dust=0;DN.done=false;DN.won=false;DN.shown=false;render();},
+    dungpick:()=>{if(DN.done||DN.shown)return;const k=+b.dataset.k;const r=DUN[DN.i];if(k===r.ok){sfx('win');DN.shown=true;DN.dust+=5;}else{sfx('bad');DN.hp--;if(DN.hp<=0){DN.done=true;DN.won=false;save();}}render();},
+    dungnext:()=>{DN.i++;DN.shown=false;if(DN.i>=DUN.length){DN.done=true;DN.won=true;awardXP(20,'Подземелье практик: все залы пройдены');if(typeof S.dust==='number')S.dust+=DN.dust;save();}render();},
     journalAnchor:()=>{const el=$('#journalSec');if(el)el.scrollIntoView({behavior:REDUCED?'auto':'smooth',block:'start'});},
     deck:()=>go('deck','home'),
     ichingGo:()=>go('practice','iching',{n:S.dayHex,q:'',rr:0,anim:true}),
