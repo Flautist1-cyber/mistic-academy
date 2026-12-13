@@ -759,7 +759,7 @@ const TERMS=[
 {id:'t3',cat:'Осознанность',term:'Наблюдатель',sub:'та часть тебя, что умеет смотреть со стороны',def:'Метапозиция: часть сознания, которая может наблюдать за собственными мыслями и чувствами без слияния с ними.',ex:'«Есть наблюдатель» — практика разделения «я» и «мои мысли».'},
 {id:'t4',cat:'Дыхание',term:'Дыхание 4-7-8',sub:'вдох на 4, задержка на 7, выдох на 8',def:'Техника успокоения: вдох на 4 счёта, задержка на 7, медленный выдох на 8. Активирует парасимпатику.',ex:'При панике: 4 цикла дыхания 4-7-8 — пульс падает.'},
 {id:'t5',cat:'Дыхание',term:'Когерентное дыхание',sub:'ровное дыхание ~6 циклов в минуту',def:'Дыхание с частотой около 6 циклов/мин (вдох 5 — выдох 5), при котором сердцебиение и дыхание синхронизируются.',ex:'5 минут когерентного дыхания повышают вариабельность ритма сердца.'},
-{id:'t6',cat:'Состояния',term:'Поток',sub:'состояние полной вовлечённости',def:'Состояние полной вовлечённости в деятельность (Мичик Чиксентмихайи): слияние действия и сознания, потеря времени.',ex:'Художник в потоке: 4 часа как 40 минут.'},
+{id:'t6',cat:'Состояния',term:'Поток',sub:'состояние полной вовлечённости',def:'Состояние полной вовлечённости в деятельность (Михай Чиксентмихайи): слияние действия и сознания, потеря времени.',ex:'Художник в потоке: 4 часа как 40 минут.'},
 {id:'t7',cat:'Состояния',term:'Ресурсное состояние',sub:'когда телу и психике есть чем платить',def:'Состояние, в котором у человека достаточно энергии, устойчивости и ясности для сложных задач.',ex:'Перед сложным разговором — войти в ресурсное состояние, а не «через силу».'},
 {id:'t8',cat:'Состояния',term:'Расщепление',sub:'«умею, но не получается» — конфликт знания и действия',def:'Разрыв между знанием и действием: голова знает, тело не делает. Лечится малыми шагами и повторением.',ex:'Знаю про режим, но срываюсь — классическое расщепление.'},
 {id:'t9',cat:'Привычки',term:'Якорь',sub:'короткий ритуал-переключатель (жест, звук, слово)',def:'Стимул, который запускает нужное состояние: жест, звук, слово или образ. Ставится якорем за повторение.',ex:'Якорь уверенности: сжать кулак и выдохнуть перед выходом.'},
@@ -768,7 +768,7 @@ const TERMS=[
 {id:'t12',cat:'И Цзин',term:'И Цзин',sub:'китайская «Книга перемен», 64 гексаграммы',def:'«Книга перемен» — древнекитайский канон из 64 гексаграмм, инструмент работы с неопределённостью через образ и совет.',ex:'Спросил И Цзин — получил направление, а не предсказание.'},
 {id:'t13',cat:'И Цзин',term:'Гексаграмма',sub:'один из 64 образов-ситуаций И Цзин',def:'Символ из шести черт И Цзин, описывающий типичную жизненную ситуацию и линию её развития.',ex:'64 гексаграммы покрывают базовые сценарии изменений.'},
 {id:'t14',cat:'И Цзин',term:'Триграмма',sub:'тройная черта — «кирпичик» гексаграммы',def:'Тройной символ (три черты), «строительный блок» гексаграммы: восемь базовых ситуаций.',ex:'Гексаграмма — это две триграммы: как ты + что снаружи.'},
-{id:'t15',cat:'Символы',term:'Архетип',sub:'universal сюжет, который узнают все культуры',def:'Универсальный образ-модель (Мучитель, Тень, Мудрец), повторяющаяся в мифах и снах всех культур.',ex:'Архетип Тени — то, в чём человек отрицает себе.'},
+{id:'t15',cat:'Символы',term:'Архетип',sub:'универсальный сюжет, который узнают все культуры',def:'Универсальный образ-модель (Мучитель, Тень, Мудрец), повторяющаяся в мифах и снах всех культур.',ex:'Архетип Тени — то, в чём человек отрицает себе.'},
 {id:'t16',cat:'Символы',term:'Синхрония',sub:'смысловые совпадения без причинной связи',def:'«Значимое совпадение» (Юнг): событие и образ совпадают по смыслу, а не по причине.',ex:'Думал о переменах — увидел карту с путями. Синхрония.'},
 {id:'t17',cat:'Психика',term:'Тень',sub:'то, что ты в себе не признаёшь',def:'Вытесненная часть психики: желания и качества, которые человек в себе не признаёт. Интеграция Тени — путь к цельности.',ex:'Раздражает чужая наглость — часто это собственная вытесненная наглость (Тень).'},
 {id:'t18',cat:'Психика',term:'Руминация',sub:'жевание мыслей по кругу',def:'Навязчивое мысленное прокручивание одних и тех же переживаний без решения. Отличать от рефлексии: рефлексия ведёт к выводу.',ex:'Руминация: «почему я так сказал» 40 минут. Рефлексия: «что сделать иначе» 5 минут.'},
@@ -878,6 +878,26 @@ const PRACS=[
 {id:'stage',n:'Портал',d:'2 минуты перед выступлением',time:'2 мин',icon:'moon'}
 ];
 const PRACMAP=Object.fromEntries(PRACS.map(p=>[p.id,p]));
+const MOMENTS=[
+{n:'Перед звонком',p:'breath',d:'длинный выдох успокаивает пульс'},
+{n:'Перед выступлением',p:'stage',d:'портал: дыхание + намерение'},
+{n:'После ссоры',p:'breath',d:'выдохни вспышку — говори из покоя'},
+{n:'Не могу уснуть',p:'scan',d:'скан тела отпустит день'},
+{n:'Утром без сил',p:'gaze',d:'взгляд-стержень разбудит внимание'},
+{n:'Паника',p:'breath',d:'4-7-8: минимум 6 циклов'},
+{n:'Собеседование',p:'stage',d:'портал перед дверью кабинета'},
+{n:'Экзамен',p:'stage',d:'страх — топливо: назови его'},
+{n:'Тяжёлый разговор',p:'gaze',d:'держи взгляд, не слияйся'},
+{n:'Усталость в 15:00',p:'scan',d:'перезагрузка тела за 4 минуты'},
+{n:'После новостей',p:'scan',d:'вернись из ленты в тело'},
+{n:'Перед свиданием',p:'breath',d:'спокойствие и открытость'}
+];
+function momentsHTML(){
+ return '<section class="card" style="margin-top:12px"><b style="font-size:15px">⚡ Момент — что сейчас происходит?</b>'+
+ '<div class="small dim" style="margin-top:3px">один тап → практика под ситуацию → замер сдвига. Дневная цель — один момент, а не три практики.</div>'+
+ '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">'+MOMENTS.map(m=>'<button class="chip" data-act="moment" data-id="'+m.p+'" data-m="'+esc(m.n)+'" style="padding:8px 12px;text-align:left" aria-label="Момент: '+esc(m.n)+' — практика '+esc((PRACMAP[m.p]||{}).n||'')+'"><b style="font-size:12.5px">'+esc(m.n)+'</b><span style="display:block;font-size:10.5px;color:var(--dim)">'+esc(m.d)+'</span></button>').join('')+'</div>'+
+ '<div class="small dim" style="margin-top:9px">«Глубокий ритуал» 3×2 мин остаётся выше — для тех, кто хочет. Момент — для жизни.</div></section>';
+}
 /* ---------- прокачка практик: уровни, способности, дух-хранитель ---------- */
 const PLOW=[0,5,15,30,50]; // сколько практик нужно для ур. 1..5
 const PLMETA={
@@ -1498,7 +1518,7 @@ function touchStreak(){
       const cdReady=!lastF||(Date.now()-lastF.getTime()>=7*DAY);
       const hasCh=(S.fzc||0)>0;
       if(cdReady||hasCh){
-        if(!cdReady){S.fzc--;toast('Купленная ❄ сбергла серию — пропуск не сжёг её',{icon:'snow'});}
+        if(!cdReady){S.fzc--;toast('Купленная ❄ сберегла серию — пропуск не сжёг её',{icon:'snow'});}
         else toast('Заморозка сберегла серию — пропуск не сжёг её',{icon:'snow'});
         S.freez=t;S.lastDay=t;save();
         return;
@@ -1576,7 +1596,7 @@ function collectionHTML(){
   const hn=Object.keys(S.hexes).length,tn=Object.keys(S.tris).length;
   return '<div class="hcount" style="margin-top:2px"><span class="hc">'+ic('yin',13)+'Гексаграммы <b>'+hn+'/64</b></span><span class="hc">Триграммы <b>'+tn+'/8</b></span></div>'+
   '<div class="stampgrid" role="img" aria-label="Коллекция оракула: '+hn+' из 64 гексаграмм открыто">'+HEX.map(h=>'<span class="stampcell'+(S.hexes[h.n]?' on':'')+'" title="№'+h.n+' · '+esc(h.tr)+(S.hexes[h.n]?'':' — запечатана')+'">'+h.n+'</span>').join('')+'</div>'+
-  '<div class="small dim" style="margin-top:9px">Полни коллекцию бросками оракула: новая гексаграмма +5 XP, новая триграмма +3 XP. Открытые читаются в разделе «Все 64».</div>'+
+  '<div class="small dim" style="margin-top:9px">Наполни коллекцию бросками оракула: новая гексаграмма +5 XP, новая триграмма +3 XP. Открытые читаются в разделе «Все 64».</div>'+
   '<div class="row" style="margin-top:10px"><button class="btn gold" data-act="ichingGo">'+ic('yin',16)+'Спросить оракула</button><button class="btn ghost" data-act="hexes">☯ Открыть книгу</button></div>';
 }
 const WHY={
@@ -1780,7 +1800,7 @@ VIEWS['practice:home']={html(){
       const pst=pracStreak(p.id);
       return '<button data-act="prgo" data-id="'+p.id+'" aria-label="'+esc(p.n)+', '+esc(p.time)+(pst>1?', серия '+pst+' дн.':'')+'" style="position:relative"><span class="em">'+ic(p.icon,24)+'</span><span class="nm">'+esc(p.n)+'</span>'+(isDone?'<span class="check">'+ic('check',13)+'</span>':'')+(pst>1?'<span style="position:absolute;top:3px;right:5px;color:#ff9d5c;font-size:10px;font-weight:700">🔥'+pst+'</span>':'')+'</button>';
     }).join('')+'</div></div></div></section>'+
-  cocHTML()+conqHTML()+
+  cocHTML()+conqHTML()+momentsHTML()+
   '<section class="card" style="margin-top:12px"><div class="row" style="justify-content:space-between;align-items:center;gap:10px"><div><b style="font-size:14px">✦ Сила практик</b><div class="small dim">уровни, способности и эволюция духа-хранителя</div></div><button class="btn gold" data-act="powgo">'+ic('spark',15)+'Открыть</button></div></section>'+
   nextStepHTML()+
   goalsHTML()+
@@ -2173,11 +2193,11 @@ VIEWS['practice:run']={html(pid){
   const plv=pracLevel(pid);
   const learned=!!(S.tut||{})[pid];
   const banner=learned?'':'<section class="card" style="margin-top:12px;border:1px solid rgba(233,180,81,.45)"><div class="row"><div style="flex:1"><b style="color:#e9b451">🎓 Впервые здесь?</b><div class="small mut" style="margin-top:3px">Пройди 2-минутное посвящение — и техника ясна до мелочей. Потом практика пойдёт легко.</div></div><button class="btn gold" data-act="tutgo" data-id="'+pid+'">'+ic('grad',15)+'Посвящение</button></div></section>';
-  const feedLine='<div class="small" style="margin-top:4px;color:#8a80ae">кормит кокона: '+esc(FEEDN[FEEDMAP[pid]||'rest'])+(pid==='breath'?' · при старте выберешь режим — у каждого свой корм':'')+'</div>';
+  const feedLine='<div class="small" style="margin-top:4px;color:#8a80ae">кормит кокон: '+esc(FEEDN[FEEDMAP[pid]||'rest'])+(pid==='breath'?' · при старте выберешь режим — у каждого свой корм':'')+'</div>';
   const stanceCard=pid==='stage'?'<section class="card" style="margin-top:12px"><div class="row" style="justify-content:space-between;align-items:center;gap:10px"><div style="flex:1"><b style="font-size:14px">🗿 Поза силы · бафф портала</b><div class="small dim" style="margin-top:2px">чек-лист 30 секунд — и фаза разгона портала станет длиннее на 30 секунд (+3 XP за стойкость)</div></div><button class="btn gold" id="stanceBtn" style="padding:8px 14px">Встать</button></div></section>':'';
   const plan=rs.plan?'<details class="plantut"><summary>'+ic('info',15)+'ЧТО БУДЕТ · ПОШАГОВО<span class="chev" aria-hidden="true">'+ic('fwd',14)+'</span></summary><div class="planbody"><ul class="tutrules">'+rs.plan.map(x=>'<li>'+x+'</li>').join('')+'</ul></div></details>':'';
   return '<div class="view stagger">'+backBtn('Порталы')+
-  '<div class="runhead"><span class="ric" aria-hidden="true">'+ic(p.icon,26)+'</span><div><h2>'+esc(p.n)+'</h2><p>'+esc(PRAC_DESC[pid]||p.d)+'</p>'+feedLine+(plv>1?'<div class="small" style="margin-top:3px;color:var(--gold)">✦ Уровень '+plv+' · '+esc(PLMETA[pid].names[plv-1])+' — практика глубже на '+((plv-1)*20)+'%</div>':'')+(function(){const ln=Object.keys(LP2PRAC).find(k=>LP2PRAC[k]===pid);if(!ln)return '';const L=LESSONS.find(x=>x.n===+ln);return '<div style="margin-top:7px"><button class="btn ghost sm" data-act="lesson" data-n="'+ln+'">📖 Теория: '+esc(L?L.t:'урок')+'</button></div>';})()+'</div></div>'+
+  '<div class="runhead"><span class="ric" aria-hidden="true">'+ic(p.icon,26)+'</span><div><h2>'+esc(p.n)+'</h2><p>'+esc(PRAC_DESC[pid]||p.d)+'</p>'+feedLine+(plv>1?'<div class="small" style="margin-top:3px;color:var(--gold)">✦ Уровень '+plv+' · '+esc(PLMETA[pid].names[plv-1])+' — практика глубже на '+((plv-1)*20)+'%</div>':'')+(function(){const ln=Object.keys(LP2PRAC).find(k=>LP2PRAC[k]===pid);if(!ln)return '';const L=LESSONS.find(x=>x.n===+ln);return '<div style="margin-top:7px"><button class="btn ghost sm" data-act="lesson" data-n="'+ln+'">📖 Теория: '+esc(L?L.t:'урок')+'</button></div>';})()+'</div>'+(ui.moment&&ui.moment.id===pid?'<div class="small" style="margin-top:6px;color:var(--gold)">⚡ Момент: '+esc(ui.moment.m)+' — ради него сейчас</div>':'')+'</div></div>'+
   banner+plan+stanceCard+
   '<div id="runSlot">'+mWidgetHTML('before','Как ты сейчас? (до практики)','Оцени честно — это точка отсчёта. После практики сравним: разница и покажет эффект.')+
   '<div style="margin-top:14px" class="row"><button class="btn gold block" id="mwStart" disabled>'+ic('play',18)+'Начать практику</button></div></div></div>';
@@ -2435,7 +2455,7 @@ function afterPractice(pid,stats){
     go('practice','done',{pid:pid,delta:d,gain:gain,st:stats,boss:stats.boss||null,bw:!!bossWin,lvl:plv1>plv0?plv1:0,rt:rm<1?'Сегодня это '+((nB)+1)+'-я практика за день — опыт ×'+rm+'. Падение честное: ценность — в глубине, а не в количестве.':''},false);
   });
 }
-VIEWS['practice:done']={html(param){
+VIEWS['practice:done']={html(param){ui.moment=null;
   const p=PRACMAP[param&&param.pid];if(!p)return '';
   const d=param.delta||0;
   const cls=d>0?'up':d<0?'down':'flat';
@@ -3907,7 +3927,7 @@ const OB=[
 {i:'moon',t:'Академия состояний — одна идея',x:'Состояния тренируются как мышцы: практика 2–4 минуты → замер «до/после» → ты видишь реальную динамику, а не галочки. Каждое понятие расшифровано простым языком — мистики без смысла тут нет.'},
 {i:'cards',t:'XP — за качество, не за клики',x:'Опыт дают повторения рун и серия дней. Серия живёт даже с пропуском: раз в 7 дней срабатывает заморозка ❄.'},
 {i:'yin',t:'И Цзин — ритуал рефлексии',x:'Вопрос → гексаграмма направления. Переспросить можно 2 раза — ответ важнее «красивого».'},
-{i:'spirit',t:'Сова Муна — твой наставник',x:'За встречу даст +5 XP и будет рядом: подсказки, подарки, мягкий стыд, если пропал. Тапни по совe в любой момент.'}
+{i:'spirit',t:'Сова Муна — твой наставник',x:'За встречу даст +5 XP и будет рядом: подсказки, подарки, мягкий стыд, если пропал. Тапни по сове в любой момент.'}
 ];
 let obIdx=0;
 function renderOb(){
@@ -4037,14 +4057,14 @@ document.addEventListener('click',e=>{
     practiceHome:()=>go('practice','home'),
     trhome:()=>go('games','trainer'),
     powgo:()=>go('practice','power'),
-    wprac:()=>{closeModal();go('practice','run',b.dataset.id);},
+    wprac:()=>{closeModal();go('practice','run',b.dataset.id);},moment:()=>{ui.moment={id:b.dataset.id,m:b.dataset.m};go('practice','run',b.dataset.id);},
     coursesHome:()=>go('courses','home'),
     practicePortals:()=>{closeModal();go('practice','portals');},
     startflash:()=>{ui.fl={q:buildSession(false),i:0,flip:false,quiz:false,xp:0,corr:0,ans:0,locked:false,done:false,acc:null,awarded:false};go('games','flash');},
     starttest:()=>{ui.tst={qs:shuffle(TERMS.slice()).slice(0,10).map(t=>t.id),i:0,corr:0,ans:0,locked:false,acc:null,misses:0};go('games','test');},
     startmatch:()=>{const pick=shuffle(TERMS.slice()).slice(0,6);ui.mt={left:shuffle(pick.slice()),right:shuffle(pick.slice()),finished:false,started:false,misses:0,time:'00:00',combo:0,maxCombo:0,bonus:0};go('games','match');},
     world:()=>openWorld(b.dataset.id),
-    lesson:()=>{const lpid=LP2PRAC[+b.dataset.n];if(lpid&&!((S.tut||{})[lpid])&&!S.lessons.includes(+b.dataset.n)){toast('🔒 Сначала посвяти себя практике «'+(((PRACS.find(p=>p.id===lpid)||{}).n)||lpid)+'» — и урок Гримуара откроется');return;}ui.lp={n:+b.dataset.n,phase:'steps',step:0,qi:0,misses:0,miss:0,locked:false};go('courses','lesson',{n:+b.dataset.n});},
+    lesson:()=>{const lpid=LP2PRAC[+b.dataset.n];if(lpid&&!((S.tut||{})[lpid])&&!S.lessons.includes(+b.dataset.n)&&ui.tab!=='practice'){toast('🔒 Сначала посвяти себя практике «'+(((PRACS.find(p=>p.id===lpid)||{}).n)||lpid)+'» — и урок Гримуара откроется');return;}ui.lp={n:+b.dataset.n,phase:'steps',step:0,qi:0,misses:0,miss:0,locked:false};go('courses','lesson',{n:+b.dataset.n});},
     mini:()=>{ui.lp={miniId:b.dataset.id,phase:'steps',step:0,qi:0,misses:0,miss:0,locked:false};go('courses','lesson',{id:b.dataset.id});},
     lpNext:()=>{const lp=ui.lp;if(!lp)return;const l=lp.miniId?MINI.find(x=>x.id===lp.miniId):LESSONS.find(x=>x.n===lp.n);if(lp.step<l.steps.length-1)lp.step++;else lp.phase='quiz';sfx('tap');render();},
     install:doInstall,
